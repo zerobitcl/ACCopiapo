@@ -229,7 +229,7 @@ const initFormFeedback = () => {
   document.body.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add("is-visible"));
 
-  const form = document.getElementById("lead-form") || document.getElementById("cotizar");
+  const form = document.getElementById("cotizar") || document.getElementById("lead-form");
   if (form) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     form.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
@@ -346,9 +346,9 @@ const buildLeadWhatsAppMessage = (form) => {
 };
 
 const syncLeadRing = (form) => {
-  const select = form.querySelector("#lead-sector") || form.querySelector("#lead-comuna");
-  const note = form.querySelector("#lead-ring-note");
-  const anilloInput = form.querySelector("#lead-anillo");
+  const select = form.querySelector("#lead-sector, #lead-comuna, #footer-comuna, [name='Comuna']");
+  const note = form.querySelector(".form-ring-note");
+  const anilloInput = form.querySelector('[name="Anillo"]');
   if (!select) return "Anillo Local";
 
   const option = select.options[select.selectedIndex];
@@ -363,7 +363,7 @@ const syncLeadRing = (form) => {
 
 const openFormWhatsApp = (form) => {
   if (!form.reportValidity()) return;
-  if (form.id === "lead-form") syncLeadRing(form);
+  if (form.id === "lead-form" || form.id === "cotizar") syncLeadRing(form);
 
   const message = buildLeadWhatsAppMessage(form);
   const phone = BUSINESS.phone ? phoneDigits(BUSINESS.phone) : "";
@@ -446,12 +446,10 @@ const initLeadFormCoverage = () => {
       return;
     }
 
-    if (form.id === "lead-form") {
-      const comuna = form.querySelector("#lead-comuna");
-      if (comuna) {
-        comuna.addEventListener("change", () => syncLeadRing(form));
-        syncLeadRing(form);
-      }
+    const comuna = form.querySelector('#lead-comuna, #footer-comuna, [name="Comuna"]');
+    if (comuna && comuna.tagName === "SELECT") {
+      comuna.addEventListener("change", () => syncLeadRing(form));
+      syncLeadRing(form);
     }
 
     const waBtn = ensureWhatsAppButton(form);
@@ -487,67 +485,74 @@ const initFormPrefill = () => {
   const m2 = params.get("m2") || "";
   if (!zona && !servicio && !btu && !m2) return;
 
-  const form = document.getElementById("lead-form") || document.getElementById("cotizar");
-  if (!form) return;
+  const forms = [
+    document.getElementById("lead-form"),
+    document.getElementById("cotizar")
+  ].filter(Boolean);
+  if (!forms.length) return;
 
   const comunaLabel = ZONE_TO_COMUNA[zona] || zona;
-  if (comunaLabel) {
-    const sectorSelect = form.querySelector("#lead-sector");
-    const comunaSelect = form.querySelector("#lead-comuna") || form.elements.namedItem("Comuna");
-    if (sectorSelect) {
-      selectOptionByValue(sectorSelect, comunaLabel);
-      syncLeadRing(form);
-    } else if (comunaSelect && comunaSelect.tagName === "SELECT") {
-      selectOptionByValue(comunaSelect, comunaLabel);
-      syncLeadRing(form);
-    }
-  }
 
-  if (servicio) {
-    const servicioSelect = form.querySelector("#lead-servicio") || form.elements.namedItem("Servicio");
-    if (servicioSelect && servicioSelect.tagName === "SELECT") {
-      selectOptionByValue(servicioSelect, decodeURIComponent(servicio));
-    }
-  }
-
-  if (btu) ensureHidden(form, "Capacidad_BTU", btu);
-  if (m2) ensureHidden(form, "Metros_cuadrados", m2);
-
-  const mensaje = form.querySelector("#lead-mensaje") || form.querySelector('textarea[name="Mensaje"]');
-  const parts = [];
-  if (btu) parts.push("Capacidad estimada: " + Number(btu).toLocaleString("es-CL") + " BTU");
-  if (m2) parts.push(m2 + " m²");
-  if (comunaLabel) parts.push("Zona: " + comunaLabel);
-  if (parts.length) {
-    const note = "Resultado calculadora BTU — " + parts.join(" · ");
-    form.dataset.prefillNote = note;
-    if (mensaje && !mensaje.value.trim()) mensaje.value = note + ".";
-  }
-
-  if (btu || m2) {
-    let badge = form.querySelector(".form-prefill-badge");
-    if (!badge) {
-      badge = document.createElement("p");
-      badge.className = "form-prefill-badge";
-      badge.setAttribute("role", "status");
-      const title = form.querySelector(".quick-form__title");
-      if (title && title.parentNode) {
-        title.insertAdjacentElement("afterend", badge);
-      } else {
-        form.insertBefore(badge, form.firstChild);
+  forms.forEach((form) => {
+    if (comunaLabel) {
+      const sectorSelect = form.querySelector("#lead-sector");
+      const comunaSelect = form.querySelector('#lead-comuna, #footer-comuna, [name="Comuna"]');
+      if (sectorSelect) {
+        selectOptionByValue(sectorSelect, comunaLabel);
+        syncLeadRing(form);
+      } else if (comunaSelect && comunaSelect.tagName === "SELECT") {
+        selectOptionByValue(comunaSelect, comunaLabel);
+        syncLeadRing(form);
       }
     }
-    const bits = [];
-    if (btu) bits.push(Number(btu).toLocaleString("es-CL") + " BTU");
-    if (m2) bits.push(m2 + " m²");
-    if (comunaLabel) bits.push(comunaLabel);
-    badge.textContent = "Capacidad pre-cargada: " + bits.join(" · ");
-  }
+
+    if (servicio) {
+      const servicioSelect = form.querySelector('#lead-servicio, #footer-servicio, [name="Servicio"]');
+      if (servicioSelect && servicioSelect.tagName === "SELECT") {
+        selectOptionByValue(servicioSelect, decodeURIComponent(servicio));
+      }
+    }
+
+    if (btu) ensureHidden(form, "Capacidad_BTU", btu);
+    if (m2) ensureHidden(form, "Metros_cuadrados", m2);
+
+    const mensaje = form.querySelector('#lead-mensaje, #footer-mensaje, textarea[name="Mensaje"]');
+    const parts = [];
+    if (btu) parts.push("Capacidad estimada: " + Number(btu).toLocaleString("es-CL") + " BTU");
+    if (m2) parts.push(m2 + " m²");
+    if (comunaLabel) parts.push("Zona: " + comunaLabel);
+    if (parts.length) {
+      const note = "Resultado calculadora BTU — " + parts.join(" · ");
+      form.dataset.prefillNote = note;
+      if (mensaje && !mensaje.value.trim()) mensaje.value = note + ".";
+    }
+
+    if (btu || m2) {
+      let badge = form.querySelector(".form-prefill-badge");
+      if (!badge) {
+        badge = document.createElement("p");
+        badge.className = "form-prefill-badge";
+        badge.setAttribute("role", "status");
+        const title = form.querySelector(".quick-form__title");
+        if (title && title.parentNode) {
+          title.insertAdjacentElement("afterend", badge);
+        } else {
+          form.insertBefore(badge, form.firstChild);
+        }
+      }
+      const bits = [];
+      if (btu) bits.push(Number(btu).toLocaleString("es-CL") + " BTU");
+      if (m2) bits.push(m2 + " m²");
+      if (comunaLabel) bits.push(comunaLabel);
+      badge.textContent = "Capacidad pre-cargada: " + bits.join(" · ");
+    }
+  });
 
   if (window.location.hash === "#lead-form" || window.location.hash === "#cotizar") {
+    const target = document.getElementById(window.location.hash.slice(1)) || forms[0];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.requestAnimationFrame(() => {
-      form.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
     });
   }
 };

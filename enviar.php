@@ -87,7 +87,7 @@ function safe_origin_path(string $raw): string
 
 function form_anchor(string $path): string
 {
-    return $path === '/' ? '#lead-form' : '#cotizar';
+    return '#cotizar';
 }
 
 function redirect_error(string $code, string $originPath): void
@@ -129,13 +129,40 @@ if ($nombre === '' || $telefono === '' || $servicio === '') {
     redirect_error('campos', $paginaOrigen);
 }
 
-$configPath = __DIR__ . '/mail.config.php';
-if (!is_file($configPath)) {
-    redirect_error('config', $paginaOrigen);
+/**
+ * Fallback con mail() nativo del servidor cuando falta mail.config.php o falla SMTP.
+ */
+function php_mail_send(string $to, string $fromMailbox, string $subject, string $body, string $fromName): bool
+{
+    if (!function_exists('mail') || $to === '') {
+        return false;
+    }
+    $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    $safeName = str_replace(["\r", "\n", '"'], '', $fromName);
+    $headers = implode("\r\n", [
+        'From: "' . $safeName . '" <' . $fromMailbox . '>',
+        'Reply-To: ' . $to,
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+    ]);
+    $extraParams = preg_match('/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/', $fromMailbox)
+        ? '-f' . $fromMailbox
+        : '';
+    return $extraParams !== ''
+        ? @mail($to, $encodedSubject, $body, $headers, $extraParams)
+        : @mail($to, $encodedSubject, $body, $headers);
 }
 
-/** @var array{host?:string,port?:int,user?:string,pass?:string,from?:string} $cfg */
-$cfg = require $configPath;
+$configPath = __DIR__ . '/mail.config.php';
+$cfg = [];
+if (is_file($configPath)) {
+    /** @var array{host?:string,port?:int,user?:string,pass?:string,from?:string} $loadedCfg */
+    $loadedCfg = require $configPath;
+    if (is_array($loadedCfg)) {
+        $cfg = $loadedCfg;
+    }
+}
 require_once __DIR__ . '/smtp-mail.php';
 
 $ubicacion = $comuna !== '' ? $comuna : ($zona !== '' ? $zona : 'No indicada');
@@ -192,12 +219,22 @@ $lead = [
 ];
 lead_log($lead);
 
-// Primario: bandeja del dominio (Hostinger). Secundario: Outlook en envío aparte
-// para que un rechazo/filtro de Microsoft no tumbe el lead completo.
-$okPrimary = smtp_send($cfg, [$fromMailbox], $subject, $body, 'Aire Copiapó');
+$smtpPass = (string) ($cfg['pass'] ?? '');
+$smtpReady = !empty($cfg['user']) && $smtpPass !== '' && $smtpPass !== 'TU_PASSWORD_AQUI';
+
+$okPrimary = false;
 $okOutlook = false;
-if ($okPrimary && $outlookCopy !== '' && strcasecmp($outlookCopy, $fromMailbox) !== 0) {
+$okPhpMail = false;
+
+if ($smtpReady) {
     $okOutlook = smtp_send($cfg, [$outlookCopy], $subject, $body, 'Aire Copiapó');
+    if ($fromMailbox !== '' && strcasecmp($outlookCopy, $fromMailbox) !== 0) {
+        $okPrimary = smtp_send($cfg, [$fromMailbox], $subject, $body, 'Aire Copiapó');
+    }
+}
+
+if (!$okOutlook) {
+    $okPhpMail = php_mail_send($outlookCopy, $fromMailbox, $subject, $body, 'Aire Copiapó');
 }
 
 lead_log([
@@ -205,13 +242,15 @@ lead_log([
     'event' => 'mail_result',
     'nombre' => $nombre,
     'telefono' => $telefono,
+    'smtp_ready' => $smtpReady,
     'ok_primary' => $okPrimary,
     'ok_outlook' => $okOutlook,
+    'ok_php_mail' => $okPhpMail,
     'primary' => $fromMailbox,
     'outlook' => $outlookCopy,
 ]);
 
-if (!$okPrimary) {
+if (!$okOutlook && !$okPrimary && !$okPhpMail) {
     redirect_error('envio', $paginaOrigen);
 }
 

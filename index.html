@@ -430,7 +430,7 @@
 
         <div class="hero-actions">
           <a class="call-cta call-cta--wa" data-business-whatsapp data-service-type="venta-instalacion" data-wa-text="Hola, necesito cotizar venta e instalación de aire acondicionado en Copiapó. Sector: " href="https://wa.me/56994284048?text=Hola%2C%20necesito%20cotizar%20venta%20e%20instalaci%C3%B3n%20de%20aire%20acondicionado%20en%20Copiap%C3%B3.%20Sector%3A%20">Cotizar por WhatsApp</a>
-          <a class="call-cta call-cta--phone" data-business-phone hidden href="tel:">Llamar ahora</a>
+          <a class="call-cta call-cta--phone" data-business-phone href="tel:+56994284048">Llamar ahora</a>
         </div>
         <p class="hero-scope">Servicio exclusivo residencial, oficinas y comercio en Copiapó (no realizamos aire acondicionado automotriz).</p>
 
@@ -811,18 +811,64 @@
         <div class="nap-data">
           <p><strong>Responsable:</strong> Eduardo Rojas</p>
           <p><strong>Área base:</strong> Copiapó, Región de Atacama, Chile</p>
+          <p data-business-phone-row><strong>Teléfono / WhatsApp:</strong> <a data-business-phone href="tel:+56994284048">+56 9 9428 4048</a></p>
           <p><strong>Email:</strong> <a data-business-email href="mailto:eduardorojas@outlook.cl">eduardorojas@outlook.cl</a></p>
-          <p data-business-phone-row hidden><strong>Teléfono:</strong> <a data-business-phone href="tel:">Llamar</a></p>
         </div>
         <p class="footer-seo-note">Aire acondicionado en Copiapó · <a class="text-link" href="/tierra-amarilla/">Tierra Amarilla</a> · <a class="text-link" href="/caldera/">Caldera</a> · <a class="text-link" href="/bahia-inglesa/">Bahía Inglesa</a>. Servicios: <a class="text-link" href="/mantencion-aire-acondicionado/">mantención</a> · <a class="text-link" href="/reparacion-carga-gas/">reparación y carga de gas</a>. Especialidades: <a class="text-link" href="/calefaccion/">calefacción</a> · <a class="text-link" href="/ducteria/">ductería</a> · <a class="text-link" href="/cobre-soldadura-plata/">cobre y soldadura plata</a> · <a class="text-link" href="/gasfiteria-ppr/">gasfitería y PPR</a>. Rutas: Vallenar, Chañaral, Diego de Almagro y Taltal. Herramientas: <a class="text-link" href="/calculadora-btu/">calculadora de BTU</a> · <a class="text-link" href="/guias/">guías</a>.</p>
       </div>
-      <div class="footer-contact">
-        <p class="quick-form__title">¿Necesitas una cotización?</p>
-        <p>Servicio, sector y tipo de recinto. La conversación se abre en WhatsApp con el mensaje listo.</p>
-        <a class="btn btn--primary" href="#lead-form">Cotizar por WhatsApp</a>
-      </div>
+      <form class="footer-form" id="cotizar" action="/enviar.php" method="POST" aria-label="Cotizar por correo">
+        <p class="quick-form__title">Enviar solicitud por correo</p>
+        <p class="form-intro">Eduardo recibirá tu solicitud directo en su correo (eduardorojas@outlook.cl).</p>
+        <input type="hidden" name="_subject" value="Nueva solicitud desde Aire Copiapó">
+        <input type="hidden" name="Anillo" id="footer-anillo" value="Anillo Local">
+        <input type="hidden" name="Pagina_origen" value="/">
+        <input class="form-trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>
+          <span>Nombre</span>
+          <input type="text" name="Nombre" id="footer-nombre" autocomplete="name" required>
+        </label>
+        <label>
+          <span>Teléfono</span>
+          <input type="tel" name="Teléfono" id="footer-telefono" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" required>
+        </label>
+        <label>
+          <span>Comuna / Ciudad</span>
+          <select name="Comuna" id="footer-comuna" required>
+            <option value="">Seleccionar comuna</option>
+            <option value="Copiapó" data-ring="local">Copiapó</option>
+            <option value="Tierra Amarilla" data-ring="scheduled">Tierra Amarilla (agenda programada)</option>
+            <option value="Caldera" data-ring="scheduled">Caldera (agenda programada)</option>
+            <option value="Vallenar" data-ring="extended">Vallenar (ruta programada)</option>
+            <option value="Chañaral" data-ring="extended">Chañaral (ruta programada)</option>
+            <option value="Diego de Almagro" data-ring="extended">Diego de Almagro (ruta programada)</option>
+            <option value="Taltal" data-ring="extended">Taltal (ruta programada)</option>
+            <option value="Otra localidad" data-ring="extended">Otra localidad</option>
+          </select>
+        </label>
+        <p class="form-ring-note" id="footer-ring-note" hidden role="status">En esta zona la atención se coordina mediante agenda o ruta programada desde Copiapó.</p>
+        <label>
+          <span>Servicio</span>
+          <select name="Servicio" id="footer-servicio" required>
+            <option value="">Seleccionar servicio</option>
+            <option value="Venta + Instalación" data-service-type="venta-instalacion">Venta + Instalación Split Inverter</option>
+            <option value="Instalación" data-service-type="instalacion">Solo Instalación</option>
+            <option value="Mantención Preventiva" data-service-type="mantencion">Mantención Preventiva</option>
+            <option value="Reparación / Carga de gas" data-service-type="reparacion">Reparación / Carga de gas</option>
+            <option value="Calefacción / Ductería / Cobre / PPR" data-service-type="especialidad">Calefacción, ductería, cobre o PPR</option>
+            <option value="Proyecto Multi-equipo" data-service-type="empresas">Proyecto Multi-equipo / Empresas</option>
+          </select>
+        </label>
+        <label>
+          <span>Detalle <small>(opcional)</small></span>
+          <textarea name="Mensaje" id="footer-mensaje" rows="3" placeholder="Sector, BTU o síntoma del equipo"></textarea>
+        </label>
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">Enviar solicitud</button>
+        </div>
+        <small>Atención directa con Eduardo Rojas · +56 9 9428 4048 · Tus datos solo se usan para responder esta consulta.</small>
+      </form>
     </section>
-    <p class="copyright">&copy; <span data-year></span> <span data-business-name>Aire Copiapó</span>. Aire acondicionado en Copiapó y Región de Atacama.</p>
+    <p class="copyright">&copy; <span data-year></span> <span data-business-name>Aire Copiapó</span> · <a data-business-phone href="tel:+56994284048">+56 9 9428 4048</a> · Aire acondicionado en Copiapó y Región de Atacama.</p>
   </footer>
 
 </body>
