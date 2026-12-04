@@ -73,6 +73,7 @@ function safe_origin_path(string $raw): string
         '/gasfiteria-ppr/',
         '/mantencion-aire-acondicionado/',
         '/reparacion-carga-gas/',
+        '/refrigeracion/',
         '/calculadora-btu/',
         '/guias/',
         '/guias/cuantos-btu-necesito/',
@@ -114,6 +115,7 @@ $tipoTrabajo = campo('Tipo_trabajo', 120);
 $necesidad = campo('Necesidad', 120);
 $cantidadEquipos = campo('Cantidad_equipos', 80);
 $sintoma = campo('Sintoma', 160);
+$tipoEquipo = campo('Tipo_equipo', 120);
 $capacidadBtu = campo('Capacidad_BTU', 40);
 $metros = campo('Metros_cuadrados', 40);
 $paginaOrigen = safe_origin_path(campo('Pagina_origen', 200));
@@ -123,7 +125,8 @@ $detalleTecnico = $tipoRecinto !== '' ? $tipoRecinto
     : ($tipoTrabajo !== '' ? $tipoTrabajo
     : ($necesidad !== '' ? $necesidad
     : ($cantidadEquipos !== '' ? $cantidadEquipos
-    : ($sintoma !== '' ? $sintoma : '')))));
+    : ($tipoEquipo !== '' ? $tipoEquipo
+    : ($sintoma !== '' ? $sintoma : ''))))));
 
 if ($nombre === '' || $telefono === '' || $servicio === '') {
     redirect_error('campos', $paginaOrigen);
@@ -212,6 +215,7 @@ $lead = [
     'comuna' => $ubicacion,
     'anillo' => $anillo,
     'detalle_tecnico' => $detalleTecnico,
+    'tipo_equipo' => $tipoEquipo,
     'capacidad_btu' => $capacidadBtu,
     'metros' => $metros,
     'pagina_origen' => $paginaOrigen,

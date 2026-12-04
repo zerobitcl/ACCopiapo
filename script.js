@@ -137,6 +137,7 @@ const PATH_WA_HINT = {
   "/gasfiteria-ppr/": "cotizar gasfitería y PPR en Copiapó",
   "/mantencion-aire-acondicionado/": "agendar mantención de aire acondicionado en Copiapó",
   "/reparacion-carga-gas/": "diagnosticar / reparar aire acondicionado en Copiapó",
+  "/refrigeracion/": "cotizar reparación o mantención de refrigeración en Copiapó",
   "/calculadora-btu/": "cotizar instalación según el resultado de la calculadora de BTU",
   "/guias/": "consultar sobre climatización en Copiapó",
   "/guias/cuantos-btu-necesito/": "cotizar instalación tras revisar la guía de BTU",
@@ -271,7 +272,9 @@ const EXTENDED_COMMUNAS = {
   Chañaral: 1,
   "Diego de Almagro": 1,
   Taltal: 1,
-  "Otra localidad": 1
+  "Otra localidad": 1,
+  "Otra comuna cercana": 1,
+  "Otra comuna o sector cercano": 1
 };
 
 const ZONE_TO_COMUNA = {
@@ -306,7 +309,21 @@ const buildQuickWaMessage = (form) => {
   const servicio = formValue(form, "Servicio") || "venta e instalación";
   const sector = formValue(form, "Sector") || "";
   const tipo = formValue(form, "Tipo");
-  let message = "Hola, necesito cotizar " + servicio + " de aire acondicionado en " + city + ". Sector: " + sector;
+  const sectorSelect = form.querySelector('[name="Sector"]');
+  const selectedSector = sectorSelect && sectorSelect.selectedOptions ? sectorSelect.selectedOptions[0] : null;
+  const ringAttr = selectedSector ? selectedSector.getAttribute("data-ring") : "";
+  const isOutsideCity = ringAttr === "scheduled" || ringAttr === "extended" || Boolean(EXTENDED_COMMUNAS[sector]);
+  const isRefrigeration = servicio.toLowerCase().indexOf("refrigeraci") !== -1;
+
+  let message = isRefrigeration
+    ? "Hola, necesito cotizar " + servicio
+    : "Hola, necesito cotizar " + servicio + " de aire acondicionado";
+
+  if (isOutsideCity) {
+    message += ". Comuna / sector: " + sector;
+  } else {
+    message += " en " + city + ". Sector: " + sector;
+  }
   if (tipo) message += ". Tipo: " + tipo;
   if (form.dataset.prefillNote) message += ". " + form.dataset.prefillNote;
   return message + ".";
@@ -327,6 +344,7 @@ const buildLeadWhatsAppMessage = (form) => {
     formValue(form, "Tipo_trabajo") ||
     formValue(form, "Necesidad") ||
     formValue(form, "Cantidad_equipos") ||
+    formValue(form, "Tipo_equipo") ||
     formValue(form, "Sintoma");
   const extended = Boolean(EXTENDED_COMMUNAS[comuna]);
   const anillo = formValue(form, "Anillo") || (extended ? "Ruta Extendida" : "Anillo Local");
