@@ -46,6 +46,9 @@
   <meta name="twitter:image" content="https://www.aireacondicionadocopiapo.cl/img/og-cover.jpg">
   <meta name="twitter:image:alt" content="Aire acondicionado en Copiapó: instalación, mantención por polvo y reparación en Atacama">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
   <link rel="preload" href="styles.css" as="style">
   <link rel="stylesheet" href="styles.css">
 
@@ -63,10 +66,18 @@
     "email": "eduardorojas@outlook.cl",
     "image": "https://www.aireacondicionadocopiapo.cl/img/og-cover.jpg",
     "logo": "https://www.aireacondicionadocopiapo.cl/img/logo.svg",
-    "description": "Venta, instalación y mantención de aire acondicionado Split Inverter en Copiapó. Servicio a domicilio para casas, oficinas y comercio. Agenda programada en Tierra Amarilla y Caldera.",
+    "description": "Instaladores certificados SEC de aire acondicionado Split Inverter en Copiapó. Venta, instalación, mantención y reparación a domicilio para casas, oficinas y comercio. Agenda programada en Tierra Amarilla y Caldera.",
     "priceRange": "$$",
     "currenciesAccepted": "CLP",
     "paymentAccepted": "Cash, Credit Card, Transfer, Invoice",
+    "hasCredential": {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "Certificación SEC",
+      "recognizedBy": {
+        "@type": "Organization",
+        "name": "Superintendencia de Electricidad y Combustibles (SEC)"
+      }
+    },
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Copiapó, Región de Atacama",
@@ -223,85 +234,7 @@
           }
         }
       ]
-    },
-    "makesOffer": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Instalación de aire acondicionado Split en Copiapó",
-          "serviceType": "Instalación HVAC",
-          "description": "Montaje de split muro, inverter, piso-cielo, cassette y multisplit de 9.000 a 24.000 BTU, con tubería de cobre, soldadura plata, vacío y prueba de hermeticidad.",
-          "areaServed": {"@type": "City", "name": "Copiapó"}
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Venta e instalación de equipos Inverter",
-          "serviceType": "Venta e instalación HVAC",
-          "description": "Venta e instalación incluida de Split Inverter de 9.000 a 24.000 BTU para dormitorios, living, oficinas y comercio en Copiapó."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Mantención preventiva de aire acondicionado",
-          "serviceType": "Mantención HVAC",
-          "url": "https://www.aireacondicionadocopiapo.cl/mantencion-aire-acondicionado/",
-          "description": "Mantención preventiva por polvo de Atacama: sanitización de evaporador, turbina y bandeja, lavado del condensador y revisión de amperaje y drenaje en Copiapó."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Reparación y carga de gas a domicilio",
-          "serviceType": "Reparación HVAC",
-          "url": "https://www.aireacondicionadocopiapo.cl/reparacion-carga-gas/",
-          "description": "Diagnóstico de equipos que no enfrían, goteo, fugas y carga de refrigerante R410A o R32 con vacío y prueba de hermeticidad en Copiapó."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Calefacción en Copiapó",
-          "serviceType": "Calefacción",
-          "description": "Calefacción y clima frío-calor para vivienda, comercio y oficinas en Copiapó y alrededores."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Ductería, cobre, PPR y gasfitería",
-          "serviceType": "Instalaciones técnicas",
-          "description": "Ductería HVAC, tubería de cobre con soldadura plata, redes PPR y gasfitería para proyectos de climatización y obra técnica en Atacama."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Climatización comercial, industrial y de faena",
-          "serviceType": "Climatización industrial",
-          "description": "Salas eléctricas, contenedores oficina, bodegas, locales y apoyo a faenas en Copiapó, corredor norte hasta Taltal y Vallenar."
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Refrigeración comercial y particular",
-          "serviceType": "Reparación y mantención de refrigeración",
-          "url": "https://www.aireacondicionadocopiapo.cl/refrigeracion/",
-          "description": "Reparación y mantención preventiva de vitrinas, visicoolers, conservadoras, cámaras de frío, freezers y refrigeradores comerciales y de hogar en Copiapó."
-        }
-      }
-    ]
+    }
     },
     {
       "@type": "WebSite",
@@ -437,58 +370,40 @@
 
   <main id="contenido">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__orbit" aria-hidden="true">
-        <div class="orbit orbit--1">
-          <span class="orbit__node">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg>
-          </span>
-        </div>
-        <div class="orbit orbit--2">
-          <span class="orbit__node">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-          </span>
-          <span class="orbit__node orbit__node--alt">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h9a3 3 0 1 0-3-3M2 14h13a3 3 0 1 1-3 3"/></svg>
-          </span>
-        </div>
-        <div class="orbit orbit--3">
-          <span class="orbit__node">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v9a4 4 0 1 1-4 0V4a2 2 0 1 1 4 0Z"/></svg>
-          </span>
-        </div>
-        <div class="orbit__core">
-          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1M12 6l-2.5 2.5M12 6l2.5 2.5M12 18l-2.5-2.5M12 18l2.5-2.5M6 12l2.5-2.5M6 12l2.5 2.5M18 12l-2.5-2.5M18 12l-2.5 2.5"/></svg>
-        </div>
-      </div>
-
       <div class="hero__content">
-        <p class="eyebrow">Servicio a domicilio · Copiapó · Tierra Amarilla · Caldera</p>
+        <div class="hero__badges">
+          <span class="sec-badge">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Instaladores Certificados SEC
+          </span>
+          <p class="eyebrow">Copiapó · Tierra Amarilla · Caldera</p>
+        </div>
         <h1 id="hero-title">Aire Acondicionado en Copiapó: Venta, Instalación y Mantención</h1>
-        <p class="hero__lead">Venta e instalación de Split Inverter, mantención y reparación para casas, oficinas y comercio en Copiapó. Atención a domicilio en la comuna y agenda programada en Tierra Amarilla y Caldera.</p>
+        <p class="hero__lead">Montaje de Split Inverter, mantención por polvo de Atacama y reparación a domicilio para casas, oficinas y comercio. Hablas directo con Eduardo, técnico certificado SEC, sin intermediarios.</p>
 
         <div class="hero-actions">
-          <a class="call-cta call-cta--wa" data-business-whatsapp data-service-type="venta-instalacion" data-wa-text="Hola, necesito cotizar venta e instalación de aire acondicionado en Copiapó. Sector: " href="https://wa.me/56994284048?text=Hola%2C%20necesito%20cotizar%20venta%20e%20instalaci%C3%B3n%20de%20aire%20acondicionado%20en%20Copiap%C3%B3.%20Sector%3A%20">Cotizar por WhatsApp</a>
-          <a class="call-cta call-cta--phone" data-business-phone href="tel:+56994284048">Llamar ahora</a>
+          <a class="call-cta call-cta--wa" data-business-whatsapp data-service-type="venta-instalacion" data-wa-text="Hola, necesito cotizar venta e instalación de aire acondicionado en Copiapó. Sector: " href="https://wa.me/56994284048?text=Hola%2C%20necesito%20cotizar%20venta%20e%20instalaci%C3%B3n%20de%20aire%20acondicionado%20en%20Copiap%C3%B3.%20Sector%3A%20">Pedir cotización por WhatsApp</a>
+          <a class="call-cta call-cta--phone" data-business-phone href="tel:+56994284048">Llamar a Eduardo</a>
         </div>
-        <p class="hero-scope">Servicio exclusivo residencial, oficinas y comercio en Copiapó (no realizamos aire acondicionado automotriz).</p>
+        <p class="hero-scope">Lunes a sábado 08:30–19:30 · Boleta y factura electrónica · Residencial, oficinas y comercio (no automotriz).</p>
 
         <ul class="hero-proof" aria-label="Diferenciales del servicio">
-          <li><strong>+13 años</strong><span>de experiencia</span></li>
-          <li><strong>Atención directa</strong><span>con Eduardo</span></li>
-          <li><strong>Núcleo local</strong><span>Copiapó · T. Amarilla · Caldera</span></li>
+          <li><strong>Certificados SEC</strong><span>Instalación bajo norma</span></li>
+          <li><strong>+13 años</strong><span>de experiencia en Atacama</span></li>
+          <li><strong>Trato directo</strong><span>con Eduardo Rojas</span></li>
         </ul>
       </div>
 
       <form class="quick-form" id="lead-form" data-wa-form aria-label="Cotización rápida por WhatsApp">
-        <p class="quick-form__title">Cotiza en 1 clic por WhatsApp</p>
-        <p class="form-intro">Servicio, sector o comuna y tipo de recinto. Se abre la conversación con el mensaje listo.</p>
+        <p class="quick-form__title">Arma tu consulta por WhatsApp</p>
+        <p class="form-intro">Elige 3 datos y se abre WhatsApp con el mensaje listo para cotizar según tu sector.</p>
         <label>
           <span>Servicio</span>
           <select name="Servicio" id="lead-servicio" required>
             <option value="">Seleccionar servicio</option>
             <option value="instalación" data-service-type="instalacion">Instalación</option>
             <option value="venta e instalación" data-service-type="venta-instalacion">Venta + Instalación</option>
-            <option value="mantención" data-service-type="mantencion">Mantención</option>
+            <option value="mantención" data-service-type="mantencion">Mantención preventiva</option>
             <option value="reparación" data-service-type="reparacion">Reparación / Carga de gas</option>
             <option value="reparación o mantención de refrigeración" data-service-type="refrigeracion">Refrigeración (comercial o particular)</option>
           </select>
@@ -512,7 +427,7 @@
         </label>
         <p class="form-ring-note" id="lead-ring-note" hidden role="status">Tierra Amarilla, Caldera y otras comunas cercanas se coordinan con agenda o ruta programada desde Copiapó.</p>
         <label>
-          <span>Tipo</span>
+          <span>Tipo de recinto</span>
           <select name="Tipo" id="lead-tipo" required>
             <option value="">Seleccionar tipo</option>
             <option value="Casa">Casa</option>
@@ -520,8 +435,8 @@
             <option value="Comercio / Local">Comercio / Local</option>
           </select>
         </label>
-        <button class="btn btn--primary" type="submit">Abrir WhatsApp</button>
-        <small>Residencial, oficinas y comercio. No realizamos aire acondicionado automotriz.</small>
+        <button class="btn btn--primary btn--wa-submit" type="submit">Enviar consulta por WhatsApp</button>
+        <small>Sin compromiso · Te confirmamos alcance y valor antes de agendar visita.</small>
       </form>
     </section>
 
@@ -547,7 +462,7 @@
           <ul>
             <li>Desarme y sanitización de la unidad interior: evaporador, turbina y bandeja de condensado.</li>
             <li>Lavado del condensador exterior cuando deja de botar el calor.</li>
-            <li><a class="text-link" href="/mantencion-aire-acondicionado/">Ver landing de mantención en Copiapó</a>.</li>
+            <li><a class="text-link" href="/mantencion-aire-acondicionado/">Ver servicio de mantención en Copiapó</a>.</li>
           </ul>
         </article>
         <article class="service-card" data-reveal>
@@ -557,7 +472,7 @@
           <ul>
             <li>Fugas y recarga de R410A o R32, con prueba de hermeticidad.</li>
             <li>Drenajes obstruidos, goteo interior y olores.</li>
-            <li><a class="text-link" href="/reparacion-carga-gas/">Ver landing de reparación y carga de gas</a>.</li>
+            <li><a class="text-link" href="/reparacion-carga-gas/">Ver servicio de reparación y carga de gas</a>.</li>
           </ul>
         </article>
         <article class="service-card" data-reveal>
@@ -588,7 +503,7 @@
           <ul>
             <li>Instalación y puesta en marcha de sistemas de calefacción asociados a climatización.</li>
             <li>Revisión de rendimiento cuando el equipo no entrega calor suficiente.</li>
-            <li><a class="text-link" href="/calefaccion/">Ver landing de calefacción en Copiapó</a>.</li>
+            <li><a class="text-link" href="/calefaccion/">Ver servicio de calefacción en Copiapó</a>.</li>
           </ul>
         </article>
         <article class="service-card" data-reveal>
@@ -598,7 +513,7 @@
           <ul>
             <li>Montaje y adecuación de ductos para climatización.</li>
             <li>Corrección de tramos mal sellados o sin aislamiento.</li>
-            <li><a class="text-link" href="/ducteria/">Ver landing de ductería en Copiapó</a>.</li>
+            <li><a class="text-link" href="/ducteria/">Ver servicio de ductería en Copiapó</a>.</li>
           </ul>
         </article>
         <article class="service-card" data-reveal>
@@ -608,7 +523,7 @@
           <ul>
             <li>Tendido y conexión de tubería de cobre para montaje de equipos.</li>
             <li>Soldadura plata en uniones críticas de la línea de gas.</li>
-            <li><a class="text-link" href="/cobre-soldadura-plata/">Ver landing de cobre y soldadura plata</a>.</li>
+            <li><a class="text-link" href="/cobre-soldadura-plata/">Ver servicio de cobre y soldadura plata</a>.</li>
           </ul>
         </article>
         <article class="service-card" data-reveal>
@@ -618,7 +533,7 @@
           <ul>
             <li>Instalación y reparación de redes PPR.</li>
             <li>Drenajes de aire acondicionado y soluciones de gasfitería asociadas.</li>
-            <li><a class="text-link" href="/gasfiteria-ppr/">Ver landing de gasfitería y PPR</a>.</li>
+            <li><a class="text-link" href="/gasfiteria-ppr/">Ver servicio de gasfitería y PPR</a>.</li>
           </ul>
         </article>
       </div>
@@ -686,6 +601,45 @@
       <p>Detalle del síntoma y del sector en el mensaje. También puedes revisar <a class="text-link" href="/reparacion-carga-gas/">reparación y carga de gas</a>, <a class="text-link" href="/mantencion-aire-acondicionado/">mantención</a> o <a class="text-link" href="/refrigeracion/">refrigeración comercial y particular</a>.</p>
     </section>
 
+    <section class="section gallery-section" id="trabajos" aria-labelledby="trabajos-title">
+      <p class="eyebrow">Evidencia en terreno · Copiapó y Atacama</p>
+      <h2 id="trabajos-title">Trabajos Reales de Instalación, Cobre y Refrigeración</h2>
+      <p class="section-lead">Fotos reales de instalaciones de Split, soldadura en cobre, recambio de serpentines y reparación de equipos comerciales ejecutados por Servicio Técnico San Agustín.</p>
+      <div class="work-grid">
+        <figure class="work-card" data-reveal>
+          <img src="img/trabajo-instalacion-split.webp" width="800" height="600" alt="Instalación residencial de aire acondicionado Split muro en Copiapó" loading="lazy" decoding="async">
+          <figcaption>
+            <strong>Instalación Split residencial</strong>
+            <span>Montaje limpio, nivelado y puesta en marcha en Copiapó.</span>
+          </figcaption>
+        </figure>
+        <figure class="work-card" data-reveal>
+          <img src="img/trabajo-cobre-soldadura.webp" width="800" height="600" alt="Línea de cobre, filtro secador y soldadura plata en compresor de refrigeración" loading="lazy" decoding="async">
+          <figcaption>
+            <strong>Cobre, filtro secador y soldadura plata</strong>
+            <span>Uniones herméticas y válvulas de servicio sin microfugas.</span>
+          </figcaption>
+        </figure>
+        <figure class="work-card" data-reveal>
+          <img src="img/trabajo-serpentin-mantencion.webp" width="800" height="600" alt="Comparación de condensador saturado por polvo versus serpentín nuevo limpio" loading="lazy" decoding="async">
+          <figcaption>
+            <strong>Serpentines y mantención preventiva</strong>
+            <span>Control del polvo de Atacama para recuperar rendimiento y bajar consumo.</span>
+          </figcaption>
+        </figure>
+        <figure class="work-card" data-reveal>
+          <img src="img/trabajo-refrigeracion-comercial.webp" width="800" height="600" alt="Reparación de vitrina refrigerada comercial con manómetros y vacío en terreno" loading="lazy" decoding="async">
+          <figcaption>
+            <strong>Refrigeración comercial en terreno</strong>
+            <span>Diagnóstico con manómetros, vacío y carga controlada en locales.</span>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="section-cta">
+        <a class="btn btn--primary" data-business-whatsapp data-service-type="trabajos-terreno" data-wa-text="Hola Eduardo, vi sus trabajos en la web y necesito cotizar en Copiapó. Sector: " href="https://wa.me/56994284048?text=Hola%20Eduardo%2C%20vi%20sus%20trabajos%20en%20la%20web%20y%20necesito%20cotizar%20en%20Copiap%C3%B3.%20Sector%3A%20">Cotizar mi instalación o reparación</a>
+      </p>
+    </section>
+
     <section class="authority section" id="nosotros" aria-labelledby="authority-title">
       <div class="authority__intro" data-reveal>
         <img
@@ -693,25 +647,32 @@
           src="img/logo-san-agustin.jpg"
           width="160"
           height="160"
-          alt="Servicio Técnico San Agustín — Climatización y refrigeración"
+          alt="Servicio Técnico San Agustín — Instaladores certificados SEC en Copiapó"
           loading="lazy"
           decoding="async"
         >
         <div>
-          <p class="eyebrow">Técnico oficial</p>
+          <p class="eyebrow">Instaladores certificados SEC · Técnico oficial</p>
           <h2 id="authority-title">Servicio Técnico San Agustín</h2>
-          <p>El técnico oficial de Aire Copiapó para montaje de equipos, mantención y reparación de aire acondicionado y refrigeración comercial y particular en Copiapó y Atacama. También ejecuta calefacción, ductería, tubería de cobre con soldadura plata, redes PPR y gasfitería.</p>
-          <p>La misma persona revisa tu solicitud, explica el alcance y coordina la visita — sin agregar trabajos que el equipo no necesita.</p>
+          <p>Aire Copiapó es operado por <strong>Servicio Técnico San Agustín</strong>, liderado por Eduardo Rojas con más de 13 años de experiencia en montaje, mantención y reparación de aire acondicionado y refrigeración comercial y particular en Atacama.</p>
+          <p>Contamos con <strong>certificación SEC</strong>, lo que garantiza instalaciones eléctricas y térmicas seguras bajo normativa vigente, además de boleta y factura electrónica para empresas y contratistas.</p>
         </div>
       </div>
-      <div class="authority-grid">
+      <div class="authority-grid authority-grid--3">
         <article data-reveal>
-          <h3>Diagnóstico antes de cotizar</h3>
-          <p>Revisamos síntomas, ubicación y tipo de equipo para orientar la visita y evitar presupuestos genéricos.</p>
+          <span class="step-pill">Paso 1</span>
+          <h3>Diagnóstico previo por WhatsApp</h3>
+          <p>Nos indicas sector, equipo o síntoma (o nos envías una foto) para orientar el trabajo antes de ir.</p>
         </article>
         <article data-reveal>
-          <h3>Un contacto responsable</h3>
-          <p>La misma persona recibe tu solicitud, aclara el alcance y coordina la atención en la zona.</p>
+          <span class="step-pill">Paso 2</span>
+          <h3>Presupuesto claro antes de visitar</h3>
+          <p>Confirmamos alcance y valor según el equipo y el montaje real, sin cobros sorpresa ni trabajos innecesarios.</p>
+        </article>
+        <article data-reveal>
+          <span class="step-pill">Paso 3</span>
+          <h3>Ejecución certificada SEC</h3>
+          <p>Eduardo coordina y ejecuta la visita con vacío, prueba de hermeticidad y puesta en marcha verificada.</p>
         </article>
       </div>
     </section>
