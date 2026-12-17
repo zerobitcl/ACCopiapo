@@ -28,6 +28,9 @@
   <meta name="twitter:title" content="Mantención de Aire Acondicionado en Copiapó">
   <meta name="twitter:description" content="Limpieza y sanitización de split e inverter frente al polvo de Atacama.">
   <meta name="twitter:image" content="https://www.aireacondicionadocopiapo.cl/img/og-cover.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="../styles.css">
   <script type="application/ld+json">
   {
@@ -116,12 +119,18 @@
   <main id="contenido">
     <section class="local-hero" aria-labelledby="local-title">
       <div class="local-hero__inner">
+        <div class="hero__badges">
+          <span class="sec-badge">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Instaladores Certificados SEC
+          </span>
+        </div>
         <p class="eyebrow">Protocolo preventivo · Polvo Atacama</p>
         <h1 id="local-title">Mantención preventiva por polvo en Copiapó</h1>
         <p>No es una “limpieza rápida de filtros”. Es el protocolo completo frente al polvo y el caliche: evaporador, turbina, bandeja y condensador exterior, para recuperar caudal y bajar consumo antes del verano.</p>
         <div class="hero-actions">
-          <a class="call-cta" href="#cotizar">Agendar mantención</a>
-          <a class="call-cta call-cta--phone" data-business-phone href="tel:+56994284048">Llamar ahora</a>
+          <a class="call-cta call-cta--wa" data-business-whatsapp data-service-type="mantencion" data-wa-text="Hola Eduardo, necesito agendar mantención preventiva de aire acondicionado en Copiapó. Cantidad de equipos y sector: " href="https://wa.me/56994284048?text=Hola%20Eduardo%2C%20necesito%20agendar%20mantenci%C3%B3n%20preventiva%20de%20aire%20acondicionado%20en%20Copiap%C3%B3.%20Cantidad%20de%20equipos%20y%20sector%3A%20">Agendar mantención por WhatsApp</a>
+          <a class="call-cta call-cta--phone" data-business-phone href="tel:+56994284048">Llamar a Eduardo</a>
         </div>
       </div>
     </section>
@@ -146,6 +155,10 @@
             <li>Planes por volumen para oficinas, locales y multi-equipo con factura electrónica.</li>
           </ul>
         </article>
+        <figure class="local-photo">
+          <img src="../img/trabajo-serpentin-mantencion.webp" width="800" height="600" alt="Comparación de condensador saturado por polvo de Atacama versus serpentín limpio" loading="lazy" decoding="async">
+          <figcaption>El polvo de Atacama satura el serpentín y eleva el consumo eléctrico.</figcaption>
+        </figure>
       </div>
 
       <form class="quick-form" id="cotizar" action="/enviar.php" method="POST" aria-label="Cotizar mantención en Copiapó">
