@@ -202,18 +202,24 @@ function sa_build_quote_html(array $data): string
     $cliente = is_array($data['cliente'] ?? null) ? $data['cliente'] : [];
     $items = is_array($data['items'] ?? null) ? $data['items'] : [];
 
-    $companyName = sa_h((string) ($company['name'] ?? 'Servicio Técnico San Agustín'));
-    $tagline = sa_h((string) ($company['tagline'] ?? 'Climatización y refrigeración'));
-    $footer = sa_h((string) ($company['footer'] ?? 'Técnico oficial de Aire Copiapó · Climatización y refrigeración'));
+    $companyName = sa_h((string) ($company['name'] ?? 'Construcción y servicios integrales'));
+    $tagline = sa_h((string) ($company['tagline'] ?? 'Clima y refrigeración'));
+    $footer = sa_h((string) ($company['footer'] ?? 'Construcción y servicios integrales · Clima y refrigeración'));
     $phone = sa_h((string) ($company['phone'] ?? ''));
     $email = sa_h((string) ($company['email'] ?? ''));
     $rutCo = sa_h((string) ($company['rut'] ?? ''));
     $address = sa_h((string) ($company['address'] ?? ''));
 
     $logoSrc = '';
-    $logoPath = dirname(__DIR__) . '/img/logo-san-agustin.jpg';
-    if (is_readable($logoPath)) {
-        $logoSrc = 'data:image/jpeg;base64,' . base64_encode((string) file_get_contents($logoPath));
+    $logoCandidates = [
+        dirname(__DIR__) . '/img/logo-elipse-pdf.png' => 'image/png',
+        dirname(__DIR__) . '/img/logo-elipse.webp' => 'image/webp',
+    ];
+    foreach ($logoCandidates as $logoPath => $logoMime) {
+        if (is_readable($logoPath)) {
+            $logoSrc = 'data:' . $logoMime . ';base64,' . base64_encode((string) file_get_contents($logoPath));
+            break;
+        }
     }
 
     $rows = '';
@@ -242,43 +248,42 @@ function sa_build_quote_html(array $data): string
     }
 
     $brandMark = $logoSrc !== ''
-        ? '<img class="logo" src="' . $logoSrc . '" width="72" height="72" alt="">'
+        ? '<img class="logo" src="' . $logoSrc . '" width="168" height="40" alt="">'
         : '<div class="mark-fallback"></div>';
 
     return '<!doctype html><html lang="es"><head><meta charset="utf-8"><style>
       *{box-sizing:border-box}
-      html,body{margin:0;padding:0;height:auto!important;min-height:0!important}
-      body{font-family:Arial,Helvetica,sans-serif;color:#10243f;font-size:11.5px;line-height:1.35}
+      html,body{margin:0;padding:0;height:auto!important;min-height:0!important;background:#fff}
+      body{font-family:Arial,Helvetica,sans-serif;color:#111111;font-size:11.5px;line-height:1.35}
       .wrap{padding:10px 14px 8px}
-      .head{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #0b3d91;padding-bottom:10px;margin-bottom:10px}
-      .brand{display:flex;gap:10px;align-items:center}
-      .logo{width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff}
-      .mark-fallback{width:48px;height:48px;border-radius:50%;background:#0b3d91}
-      h1{margin:0;font-size:16px;color:#0b3d91} .tag{margin:2px 0 0;color:#1e88e5;font-weight:700;font-size:11px}
-      .meta{text-align:right;font-size:11px} .meta strong{display:block;font-size:13px;color:#0b3d91}
-      .box{border:1px solid #d7e3f2;border-radius:8px;padding:10px;margin-bottom:10px;background:#f8fbff}
-      .box h2{margin:0 0 6px;font-size:12px;color:#0b3d91}
+      .head{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #e61414;padding-bottom:10px;margin-bottom:10px}
+      .brand{display:flex;gap:12px;align-items:center}
+      .logo{width:168px;height:40px;object-fit:contain;background:transparent}
+      .mark-fallback{width:48px;height:48px;border-radius:50%;background:#111111}
+      h1{margin:0;font-size:15px;color:#111111} .tag{margin:2px 0 0;color:#e61414;font-weight:700;font-size:11px}
+      .meta{text-align:right;font-size:11px} .meta strong{display:block;font-size:13px;color:#111111}
+      .box{border:1px solid #e5e5e5;border-radius:8px;padding:10px;margin-bottom:10px;background:#f7f7f7}
+      .box h2{margin:0 0 6px;font-size:12px;color:#111111}
       table{width:100%;border-collapse:collapse;margin:4px 0 10px}
       thead{display:table-header-group}
       tr{page-break-inside:auto;break-inside:auto}
-      th,td{padding:7px 8px;border-bottom:1px solid #d7e3f2;vertical-align:top}
-      th{background:#0b3d91;color:#fff;text-align:left;font-size:10.5px}
+      th,td{padding:7px 8px;border-bottom:1px solid #e5e5e5;vertical-align:top}
+      th{background:#111111;color:#fff;text-align:left;font-size:10.5px}
       .desc{word-wrap:break-word;overflow-wrap:anywhere;line-height:1.4;font-size:10.5px}
       .desc .bullet{display:block;padding-left:12px;text-indent:-12px;margin:1px 0 1px 4px}
       .num{text-align:right;white-space:nowrap;width:1%;font-size:11px}
       .totals{width:240px;margin-left:auto;margin-bottom:8px}
       .totals td{border:0;padding:4px 0}
-      .totals .grand td{font-size:13px;font-weight:900;color:#0b3d91;border-top:2px solid #0b3d91;padding-top:6px}
-      .conds{font-size:10.5px;color:#5b6f88;line-height:1.4;page-break-inside:avoid;break-inside:avoid}
+      .totals .grand td{font-size:13px;font-weight:900;color:#111111;border-top:2px solid #e61414;padding-top:6px}
+      .conds{font-size:10.5px;color:#5c5c5c;line-height:1.4;page-break-inside:avoid;break-inside:avoid}
       .closing{page-break-inside:avoid;break-inside:avoid}
-      .foot{margin-top:10px;padding:10px;border-radius:8px;background:#0b3d91;color:#fff;text-align:center;font-weight:700;font-size:11px}
-      .yellow{display:inline-block;margin-top:5px;padding:3px 9px;border-radius:999px;background:#ffd23f;color:#10243f;font-size:10px}
+      .foot{margin-top:10px;padding:10px;border-radius:8px;background:#111111;color:#fff;text-align:center;font-weight:700;font-size:11px}
+      .badge{display:inline-block;margin-top:5px;padding:3px 9px;border-radius:999px;background:#e61414;color:#fff;font-size:10px}
     </style></head><body><div class="wrap">
       <div class="head">
         <div class="brand">
           ' . $brandMark . '
           <div>
-            <div style="font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#5b6f88">Técnico oficial · Aire Copiapó</div>
             <h1>' . $companyName . '</h1>
             <p class="tag">' . $tagline . '</p>
           </div>
@@ -321,7 +326,7 @@ function sa_build_quote_html(array $data): string
 
         <div class="foot">
           ' . $footer . '
-          <div class="yellow">Técnico oficial de Aire Copiapó</div>
+          <div class="badge">Construcciones Elipse</div>
         </div>
       </div>
     </div></body></html>';

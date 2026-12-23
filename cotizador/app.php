@@ -11,7 +11,7 @@ if (!sa_is_authed()) {
 
 $cfg = sa_config();
 $company = $cfg['company'] ?? [];
-$name = (string) ($company['name'] ?? 'Servicio Técnico San Agustín');
+$name = (string) ($company['name'] ?? 'Construcción y servicios integrales');
 $phone = (string) ($company['phone'] ?? '+56 9 9428 4048');
 $whatsapp = (string) ($company['whatsapp'] ?? '56994284048');
 $csrf = sa_csrf_token();
@@ -22,7 +22,7 @@ $csrf = sa_csrf_token();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta name="theme-color" content="#0b3d91">
+  <meta name="theme-color" content="#111111">
   <title>Cotizador · <?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></title>
   <link rel="stylesheet" href="cotizador.css">
   <script>
@@ -40,15 +40,15 @@ $csrf = sa_csrf_token();
     <div class="app-header__brand">
       <img
         class="brand-logo brand-logo--header"
-        src="../img/logo-san-agustin.jpg"
-        width="56"
-        height="56"
+        src="../img/logo-elipse-claro.webp"
+        width="134"
+        height="32"
         alt=""
         decoding="async"
       >
       <div>
         <p class="app-header__name"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></p>
-        <p class="app-header__sub">Cotizador · Técnico oficial Aire Copiapó</p>
+        <p class="app-header__sub">Cotizador · Clima y refrigeración</p>
       </div>
     </div>
     <button class="btn-text" type="button" id="btn-logout">Salir</button>

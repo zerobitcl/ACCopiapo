@@ -8,9 +8,9 @@ return [
     'api2pdf_key' => 'TU_API2PDF_KEY_AQUI',
     'pin_hash' => '$2y$12$xFQ8OvfS.WxewE9aTbHeSePukysLPhWkMVdQ//4Yj24IYra61x6O.',
     'company' => [
-        'name' => 'Servicio Técnico San Agustín',
-        'tagline' => 'Climatización y refrigeración',
-        'footer' => 'Técnico oficial de Aire Copiapó · Climatización y refrigeración',
+        'name' => 'Construcción y servicios integrales',
+        'tagline' => 'Clima y refrigeración',
+        'footer' => 'Construcción y servicios integrales · Clima y refrigeración',
         'phone' => '+56 9 9428 4048',
         'whatsapp' => '56994284048',
         'rut' => '',

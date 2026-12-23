@@ -11,8 +11,8 @@ if (sa_is_authed()) {
 
 $cfg = sa_config();
 $company = $cfg['company'] ?? [];
-$name = (string) ($company['name'] ?? 'Servicio Técnico San Agustín');
-$tagline = (string) ($company['tagline'] ?? 'Climatización y refrigeración');
+$name = (string) ($company['name'] ?? 'Construcción y servicios integrales');
+$tagline = (string) ($company['tagline'] ?? 'Clima y refrigeración');
 ?>
 <!doctype html>
 <html lang="es-CL">
@@ -20,7 +20,7 @@ $tagline = (string) ($company['tagline'] ?? 'Climatización y refrigeración');
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta name="theme-color" content="#0b3d91">
+  <meta name="theme-color" content="#111111">
   <title>Acceso · Cotizador <?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></title>
   <link rel="stylesheet" href="cotizador.css">
 </head>
@@ -29,14 +29,14 @@ $tagline = (string) ($company['tagline'] ?? 'Climatización y refrigeración');
     <div class="brand-lockup">
       <img
         class="brand-logo brand-logo--login"
-        src="../img/logo-san-agustin.jpg"
-        width="220"
-        height="220"
+        src="../img/logo-elipse.webp"
+        width="240"
+        height="58"
         alt="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>"
         decoding="async"
       >
     </div>
-    <p class="eyebrow">Técnico oficial · Aire Copiapó</p>
+    <p class="eyebrow">Construcciones Elipse</p>
     <h1 id="login-title" class="visually-hidden"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></h1>
     <p class="login-lead"><?= htmlspecialchars($tagline, ENT_QUOTES, 'UTF-8') ?></p>
 

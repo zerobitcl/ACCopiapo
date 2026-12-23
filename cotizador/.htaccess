@@ -15,6 +15,9 @@ Options -Indexes
 <Files "lib.php">
   Require all denied
 </Files>
+<Files "branding.php">
+  Require all denied
+</Files>
 
 RewriteEngine On
 RewriteRule ^data/ - [F,L]

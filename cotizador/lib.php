@@ -13,6 +13,13 @@ function sa_config(): array
     }
     /** @var array $loaded */
     $loaded = require $path;
+    $brandingPath = __DIR__ . '/branding.php';
+    if (is_file($brandingPath)) {
+        $branding = require $brandingPath;
+        if (is_array($branding)) {
+            $loaded = array_replace_recursive($loaded, $branding);
+        }
+    }
     $cfg = $loaded;
     return $cfg;
 }
