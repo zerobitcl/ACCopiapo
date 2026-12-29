@@ -15,7 +15,7 @@ $name = (string) ($company['name'] ?? 'Aire Copiapó');
 $csrf = cola_csrf_token();
 $settings = cola_get_settings(true);
 $techToken = (string) ($settings['tech_token'] ?? '');
-$techUrl = cola_base_url() . '/tecnico.php?t=' . $techToken;
+$techUrl = cola_base_url() . '/lista.php?t=' . $techToken;
 $catalog = is_array($cfg['catalog'] ?? null) ? $cfg['catalog'] : [];
 $defaultCommission = (int) ($cfg['default_commission'] ?? 20000);
 $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
@@ -27,7 +27,7 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#071928">
-  <title>Panel FIFO · <?= cola_h($name) ?></title>
+  <title>Agenda · <?= cola_h($name) ?></title>
   <link rel="stylesheet" href="cola.css">
   <script>
     window.COLA_CONFIG = <?= json_encode([
@@ -46,7 +46,7 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
     <div class="app-header__brand">
       <img src="../img/logo-mark.svg" width="38" height="38" alt="" decoding="async">
       <div>
-        <p class="app-header__name"><?= cola_h($name) ?> · Cola FIFO</p>
+        <p class="app-header__name"><?= cola_h($name) ?> · Agenda FIFO</p>
         <p class="app-header__sub">Coordinación + control de $20.000 por instalación</p>
       </div>
     </div>
@@ -80,7 +80,7 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
     <section class="card tech-link-card" aria-labelledby="tech-link-title">
       <div class="tech-link-card__head">
         <div>
-          <p class="eyebrow">Link en vivo para tu técnico</p>
+          <p class="eyebrow">Link en vivo para tu equipo</p>
           <h2 id="tech-link-title">Vista móvil FIFO (sin comisiones)</h2>
         </div>
         <div class="tech-link-actions">
@@ -90,13 +90,13 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
         </div>
       </div>
       <div class="tech-url-box">
-        <input type="text" id="tech-url-input" readonly value="<?= cola_h($techUrl) ?>" aria-label="URL del técnico">
+        <input type="text" id="tech-url-input" readonly value="<?= cola_h($techUrl) ?>" aria-label="URL de la lista">
       </div>
-      <p class="hint">El técnico ve primero al cliente que lleva más tiempo esperando y el valor acordado con él, pero <strong>nunca</strong> ve tus $20.000 de comisión.</p>
+      <p class="hint">Tu equipo ve primero al cliente que lleva más tiempo esperando y el valor acordado con él, pero <strong>nunca</strong> ve tus $20.000 de comisión.</p>
     </section>
 
     <details class="card add-card" open>
-      <summary>Agregar cliente filtrado a la cola (10 seg)</summary>
+      <summary>Agregar cliente filtrado a la agenda (10 seg)</summary>
       <form id="job-form" class="job-form" autocomplete="off">
         <input type="hidden" name="source_key" id="f-source-key" value="">
         <div class="quick-packs" role="group" aria-label="Packs rápidos">
@@ -155,12 +155,12 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
         </div>
 
         <label>
-          <span>Notas para el técnico <small>(opcional)</small></span>
+          <span>Notas para el equipo <small>(opcional)</small></span>
           <textarea id="f-notas" rows="2" placeholder="Ej. Muro sólido, 2do piso, prefiere tarde desde las 16:00, tablero con automático libre"></textarea>
         </label>
 
         <div class="form-footer">
-          <button class="btn btn--primary" type="submit" id="btn-save-job">Agregar a la cola FIFO</button>
+          <button class="btn btn--primary" type="submit" id="btn-save-job">Agregar a la agenda</button>
         </div>
       </form>
     </details>
@@ -171,7 +171,7 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
     </details>
 
     <section class="queue-section" aria-label="Gestión de clientes">
-      <nav class="tabs" role="tablist" aria-label="Estados de la cola">
+      <nav class="tabs" role="tablist" aria-label="Estados de la agenda">
         <button class="tabs__btn is-active" type="button" data-tab="en_cola">En espera <span id="tab-c-en_cola">0</span></button>
         <button class="tabs__btn" type="button" data-tab="agendado">Agendados <span id="tab-c-agendado">0</span></button>
         <button class="tabs__btn" type="button" data-tab="instalado">Instalados / Comisiones <span id="tab-c-instalado">0</span></button>

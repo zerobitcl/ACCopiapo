@@ -12,7 +12,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $body = $method === 'POST' ? cola_json_body() : [];
 $action = (string) ($body['action'] ?? $_GET['action'] ?? 'list');
 
-// --- MODO TÉCNICO (token en URL/header/body, sin acceso a comisiones) ---
+// --- MODO EQUIPO (token en URL/header/body, sin acceso a comisiones) ---
 if ($action === 'tech_list' || $action === 'tech_update') {
     $token = (string) ($body['token'] ?? $_GET['t'] ?? $_SERVER['HTTP_X_TECH_TOKEN'] ?? '');
     if (!cola_verify_tech_token($token)) {
@@ -129,7 +129,7 @@ if ($action === 'list') {
     $jobs = cola_with_json_lock(cola_jobs_path(), [], static fn(array $rows): array => $rows);
     $jobs = cola_sort_jobs_fifo($jobs);
     $techToken = (string) ($settings['tech_token'] ?? '');
-    $techUrl = cola_base_url() . '/tecnico.php?t=' . $techToken;
+    $techUrl = cola_base_url() . '/lista.php?t=' . $techToken;
 
     cola_json_out([
         'ok' => true,
@@ -151,7 +151,7 @@ if ($action === 'regenerate_token') {
     cola_json_out([
         'ok' => true,
         'tech_token' => $newToken,
-        'tech_url' => cola_base_url() . '/tecnico.php?t=' . $newToken,
+        'tech_url' => cola_base_url() . '/lista.php?t=' . $newToken,
     ]);
 }
 

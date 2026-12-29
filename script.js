@@ -200,7 +200,7 @@ const initWhatsAppFloat = () => {
   if (
     window.location.pathname.indexOf("/cotizador/") === 0 ||
     window.location.pathname.indexOf("/cotizador-multitecnica/") === 0 ||
-    window.location.pathname.indexOf("/cola/") === 0
+    window.location.pathname.indexOf("/agenda/") === 0
   ) return;
 
   const digits = phoneDigits(BUSINESS.phone);

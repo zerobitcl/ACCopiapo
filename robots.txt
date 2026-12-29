@@ -3,7 +3,7 @@ Allow: /
 Disallow: /enviar.php
 Disallow: /cotizador/
 Disallow: /cotizador-multitecnica/
-Disallow: /cola/
+Disallow: /agenda/
 Disallow: /*?error=
 
 Sitemap: https://www.aireacondicionadocopiapo.cl/sitemap.xml
