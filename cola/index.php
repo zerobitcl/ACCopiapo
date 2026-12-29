@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/lib.php';
+cola_boot_session();
+
+if (cola_is_authed()) {
+    header('Location: app.php', true, 303);
+    exit;
+}
+
+$cfg = cola_config();
+$company = $cfg['company'] ?? [];
+$name = (string) ($company['name'] ?? 'Aire Copiapó');
+$tagline = (string) ($company['tagline'] ?? 'Coordinación de instalaciones');
+?>
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#071928">
+  <title>Acceso · Cola de Instalaciones <?= cola_h($name) ?></title>
+  <link rel="stylesheet" href="cola.css">
+</head>
+<body class="login-body">
+  <main class="login-card" aria-labelledby="login-title">
+    <div class="login-brand">
+      <img src="../img/logo-mark.svg" width="44" height="44" alt="" decoding="async">
+      <div>
+        <p class="eyebrow">Panel privado</p>
+        <h1 id="login-title"><?= cola_h($name) ?></h1>
+      </div>
+    </div>
+    <p class="login-lead"><?= cola_h($tagline) ?> · Cola FIFO, link para el técnico y control de comisiones.</p>
+
+    <form id="pin-form" class="pin-form" autocomplete="off">
+      <label for="pin">
+        <span>Clave de acceso (mismo PIN del cotizador)</span>
+        <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" required autofocus>
+      </label>
+      <p class="form-error" id="pin-error" hidden role="alert"></p>
+      <button class="btn btn--primary" type="submit">Entrar al panel</button>
+    </form>
+    <p class="login-foot">Uso interno. No indexado por buscadores.</p>
+  </main>
+  <script>
+  (() => {
+    const form = document.getElementById("pin-form");
+    const error = document.getElementById("pin-error");
+    const input = document.getElementById("pin");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      const btn = form.querySelector("button");
+      btn.disabled = true;
+      try {
+        const res = await fetch("auth.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ action: "login", pin: input.value })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          error.textContent = data.error || "No se pudo ingresar.";
+          error.hidden = false;
+          input.select();
+          return;
+        }
+        window.location.href = data.redirect || "app.php";
+      } catch (err) {
+        error.textContent = "Error de conexión. Intenta de nuevo.";
+        error.hidden = false;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
