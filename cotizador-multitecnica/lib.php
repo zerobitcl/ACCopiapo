@@ -258,6 +258,53 @@ function mt_valid_statuses(): array
     return ['pendiente', 'aceptada', 'rechazada'];
 }
 
+function mt_contacts(array $cfg): array
+{
+    $contacts = is_array($cfg['contacts'] ?? null) ? $cfg['contacts'] : [];
+    $out = [];
+    foreach ($contacts as $c) {
+        if (!is_array($c)) {
+            continue;
+        }
+        $phone = trim((string) ($c['phone'] ?? ''));
+        $wa = preg_replace('/\D+/', '', (string) ($c['whatsapp'] ?? $phone)) ?? '';
+        if ($phone === '' || $wa === '') {
+            continue;
+        }
+        $out[] = [
+            'label' => trim((string) ($c['label'] ?? $phone)) ?: $phone,
+            'phone' => $phone,
+            'whatsapp' => $wa,
+        ];
+    }
+    if (!$out) {
+        $co = is_array($cfg['company'] ?? null) ? $cfg['company'] : [];
+        $phone = trim((string) ($co['phone'] ?? '+56 9 9428 4048'));
+        $wa = preg_replace('/\D+/', '', (string) ($co['whatsapp'] ?? $phone)) ?? '56994284048';
+        $out[] = ['label' => $phone, 'phone' => $phone, 'whatsapp' => $wa];
+    }
+    return $out;
+}
+
+/**
+ * Aplica el número de WhatsApp elegido al emitir la cotización sobre los datos de la empresa.
+ */
+function mt_apply_contact_override(array $company, array $cfg, string $selectedWhatsapp): array
+{
+    $needle = preg_replace('/\D+/', '', $selectedWhatsapp) ?? '';
+    if ($needle === '') {
+        return $company;
+    }
+    foreach (mt_contacts($cfg) as $c) {
+        if ($c['whatsapp'] === $needle) {
+            $company['phone'] = $c['phone'];
+            $company['whatsapp'] = $c['whatsapp'];
+            break;
+        }
+    }
+    return $company;
+}
+
 /**
  * Calcula totales en los 3 modos de IVA + descuento opcional (CLP o %).
  */
@@ -485,7 +532,7 @@ function mt_build_quote_html(array $data, bool $forPrintView = false): string
 
     $cta = $phone !== ''
         ? '<div class="cta">' . str_replace('width="16" height="16"', 'width="22" height="22"', $icoChat)
-            . '<div><b>¿Te acomoda la propuesta?</b> Responde por WhatsApp al <b>' . mt_h($phone) . '</b> indicando la cotización <b>' . mt_h($number) . '</b> y agendamos la visita.</div></div>'
+            . '<div><b>Confirmación y consultas:</b> Para aprobar esta cotización o resolver cualquier duda, comuníquese por WhatsApp al <b>' . mt_h($phone) . '</b> indicando el número <b>' . mt_h($number) . '</b>.</div></div>'
         : '';
 
     $brandMark = $logoSrc !== ''

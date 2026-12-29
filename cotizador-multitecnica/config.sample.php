@@ -19,6 +19,18 @@ return [
         'address' => 'Copiapó, Región de Atacama',
         'bank_details' => '',
     ],
+    'contacts' => [
+        [
+            'label' => 'Coordinación (+56 9 9428 4048)',
+            'phone' => '+56 9 9428 4048',
+            'whatsapp' => '56994284048',
+        ],
+        [
+            'label' => 'Servicio Técnico (+56 9 3580 6539)',
+            'phone' => '+56 9 3580 6539',
+            'whatsapp' => '56935806539',
+        ],
+    ],
     'quote_prefix' => 'MT',
     'next_number' => 1,
     'session_ttl' => 28800,

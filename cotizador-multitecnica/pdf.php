@@ -77,6 +77,9 @@ $editId = mt_clean((string) ($quoteIn['id'] ?? ''), 40);
 
 $cfg = mt_config(true);
 $company = is_array($cfg['company'] ?? null) ? $cfg['company'] : [];
+$contactWhatsapp = preg_replace('/\D+/', '', (string) ($quoteIn['contact_whatsapp'] ?? '')) ?? '';
+$company = mt_apply_contact_override($company, $cfg, $contactWhatsapp);
+$savedContactWa = (string) ($company['whatsapp'] ?? '');
 $apiKey = trim((string) ($cfg['api2pdf_key'] ?? ''));
 
 $existing = null;
@@ -187,6 +190,7 @@ $record = [
     'garantia' => $garantia,
     'forma_pago' => $formaPago,
     'condiciones' => $condiciones,
+    'contact_whatsapp' => $savedContactWa,
     'company' => $company,
     'pdf_url' => $fileUrl !== '' ? $fileUrl : '',
     'preview_url' => $previewUrl,
