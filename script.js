@@ -123,7 +123,6 @@ const setText = (selector, value) => {
   });
 };
 
-const phoneHref = (phone) => "tel:" + phone.replace(/[^\d+]/g, "");
 const phoneDigits = (phone) => phone.replace(/\D/g, "");
 
 const PATH_WA_HINT = {
@@ -172,19 +171,21 @@ const initBusiness = () => {
 
   if (!BUSINESS.phone) return;
 
+  const digits = phoneDigits(BUSINESS.phone);
+  const waDefault = "https://wa.me/" + digits + "?text=" + encodeURIComponent(defaultWaText(window.location.pathname));
+
   document.querySelectorAll("[data-business-phone-row]").forEach((row) => {
     row.hidden = false;
   });
 
   document.querySelectorAll("[data-business-phone]").forEach((node) => {
     node.hidden = false;
-    node.href = phoneHref(BUSINESS.phone);
+    node.href = waDefault;
     if (node.closest("[data-business-phone-row]")) {
-      node.textContent = BUSINESS.phone;
+      node.textContent = "WhatsApp " + BUSINESS.phone;
     }
   });
 
-  const digits = phoneDigits(BUSINESS.phone);
   document.querySelectorAll("[data-business-whatsapp]").forEach((node) => {
     node.hidden = false;
     const custom = node.getAttribute("data-wa-text");
@@ -198,6 +199,7 @@ const initWhatsAppFloat = () => {
   if (document.querySelector(".whatsapp-float")) return;
   if (
     window.location.pathname.indexOf("/cotizador/") === 0 ||
+    window.location.pathname.indexOf("/cotizador-multitecnica/") === 0 ||
     window.location.pathname.indexOf("/cola/") === 0
   ) return;
 

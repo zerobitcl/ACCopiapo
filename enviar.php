@@ -199,7 +199,7 @@ if ($metros !== '') {
 $bodyLines[] = 'Página origen: ' . $paginaOrigen;
 $bodyLines[] = 'Detalle: ' . ($mensaje !== '' ? $mensaje : 'Sin mensaje adicional');
 $bodyLines[] = '';
-$bodyLines[] = 'Puedes llamar o escribir por WhatsApp al número indicado.';
+$bodyLines[] = 'Puedes responder por WhatsApp al número indicado.';
 $bodyLines[] = '';
 $bodyLines[] = '— Formulario Aire Copiapó';
 $bodyLines[] = 'https://www.aireacondicionadocopiapo.cl' . $paginaOrigen;

@@ -9,4 +9,7 @@ cotizador/data/*.lock
 cola/config.php
 cola/data/*.json
 cola/data/*.lock
+cotizador-multitecnica/config.php
+cotizador-multitecnica/data/*.json
+cotizador-multitecnica/data/*.lock
 
