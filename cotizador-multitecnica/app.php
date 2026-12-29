@@ -273,8 +273,7 @@ $csrf = mt_csrf_token();
       <h2 id="result-number">MT-</h2>
       <p id="result-msg">Guardada correctamente.</p>
       <div class="result-actions">
-        <a class="btn btn--primary" id="result-download" href="#" target="_blank" rel="noopener">Abrir / Descargar PDF</a>
-        <a class="btn btn--wa" id="result-whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <a class="btn btn--primary" id="result-download" href="#" target="_blank" rel="noopener">Abrir PDF</a>
         <button class="btn btn--ghost" type="button" id="result-new">Nueva cotización</button>
         <button class="btn-link" type="button" id="result-close">Seguir editando</button>
       </div>

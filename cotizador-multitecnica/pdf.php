@@ -134,6 +134,7 @@ if ($apiKey !== '' && $apiKey !== 'TU_API2PDF_KEY_AQUI' && function_exists('curl
     $html = mt_build_quote_html($htmlData, false);
     $payload = [
         'html' => $html,
+        'inlinePdf' => true,
         'fileName' => $number . '.pdf',
         'options' => [
             'marginTop' => 0.35,
@@ -158,6 +159,7 @@ if ($apiKey !== '' && $apiKey !== 'TU_API2PDF_KEY_AQUI' && function_exists('curl
         ]);
         $response = curl_exec($ch);
         $errno = curl_errno($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         if ($errno === 0 && is_string($response)) {
             $decoded = json_decode($response, true);
@@ -167,15 +169,19 @@ if ($apiKey !== '' && $apiKey !== 'TU_API2PDF_KEY_AQUI' && function_exists('curl
                 $fileUrl = $candidate;
                 $engine = 'api2pdf';
             } else {
-                $warning = 'No se pudo generar en la nube; abriendo vista lista para imprimir/guardar PDF.';
+                $apiErr = is_array($decoded) ? trim((string) ($decoded['Error'] ?? $decoded['error'] ?? '')) : '';
+                $detail = $apiErr !== '' ? $apiErr : ('HTTP ' . $httpCode);
+                $warning = 'No se pudo generar en la nube (' . mt_clean($detail, 80) . '); puedes abrir y guardar el documento aquí.';
             }
         } else {
-            $warning = 'Sin conexión con el servicio de PDF en la nube; abriendo el documento listo para guardar como PDF.';
+            $warning = 'Sin conexión con el servicio de PDF en la nube; puedes abrir y guardar el documento aquí.';
         }
     }
+} else {
+    $warning = 'Vista previa local lista (falta api2pdf_key para abrir el PDF directo en el navegador).';
 }
 
-$finalPdfUrl = $fileUrl !== '' ? $fileUrl : ($previewUrl . '&print=1');
+$finalPdfUrl = $fileUrl !== '' ? $fileUrl : $previewUrl;
 
 $record = [
     'id' => $id,

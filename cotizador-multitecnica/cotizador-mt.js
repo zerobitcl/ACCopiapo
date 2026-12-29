@@ -48,7 +48,6 @@
     resultNumber: document.getElementById("result-number"),
     resultMsg: document.getElementById("result-msg"),
     resultDownload: document.getElementById("result-download"),
-    resultWa: document.getElementById("result-whatsapp"),
     resultNew: document.getElementById("result-new"),
     resultClose: document.getElementById("result-close"),
     historySearch: document.getElementById("history-search"),
@@ -381,27 +380,16 @@
     return data;
   };
 
-  const absoluteUrl = (rel) => {
-    try { return new URL(rel, window.location.href).href; }
-    catch { return rel; }
-  };
-
   const showResult = (data) => {
     const q = data.quote || data;
     els.resultNumber.textContent = q.number || "Cotización";
     els.resultMsg.textContent = data.warning
       ? data.warning
       : (data.engine === "api2pdf"
-          ? "PDF generado en la nube y guardado en el historial."
-          : "Cotización guardada. Toca “Abrir / Descargar PDF” y elige Guardar como PDF.");
+          ? "PDF listo para abrir y compartir."
+          : "Cotización guardada. Toca “Abrir PDF” para verla o guardarla.");
     const pdfHref = data.pdf_url || q.pdf_url || q.preview_url || "#";
-    const previewHref = data.preview_url || q.preview_url || pdfHref;
     els.resultDownload.href = pdfHref;
-    const shareUrl = absoluteUrl(data.engine === "api2pdf" ? pdfHref : previewHref);
-    const target = cleanPhone(q.cliente?.telefono) || cleanPhone(CFG.company?.whatsapp);
-    const msg = `Hola ${q.cliente?.nombre || ""}, te envío la cotización ${q.number || ""} de ${CFG.company?.name || "MultiTécnica"} por un total de ${fmtClp(q.total || 0)}.`;
-    const waText = data.engine === "api2pdf" ? `${msg}\n${shareUrl}` : msg;
-    els.resultWa.href = target ? `https://wa.me/${target}?text=${encodeURIComponent(waText)}` : "#";
     els.sheet.hidden = false;
   };
 

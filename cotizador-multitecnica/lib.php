@@ -618,10 +618,34 @@ function mt_build_quote_html(array $data, bool $forPrintView = false): string
       .cta b{color:#0f5132}
       .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:9px;border-top:2px solid #0095eb;font-size:9.3px;color:#64748b}
       .foot strong{color:#08246b}
+      .table-scroll{width:100%}
+      @media screen and (max-width:640px){
+        body.is-preview{padding:10px 8px 28px}
+        .print-bar{border-radius:10px;padding:10px 12px;gap:8px;margin-bottom:10px}
+        .print-bar__btns{width:100%;justify-content:flex-end}
+        body.is-preview .sheet{padding:18px 14px;border-radius:12px}
+        .stripe{margin-bottom:14px}
+        .head{flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:14px}
+        .logo{width:176px;height:auto}
+        .doc{text-align:left;width:100%}
+        .doc h1{font-size:20px;letter-spacing:0.12em}
+        .doc .dates{justify-content:start}
+        .doc .dates b{text-align:left}
+        .parties{grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+        .kv span{min-width:70px;flex:none}
+        .kv b{word-break:normal;overflow-wrap:break-word}
+        .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 14px;border:1px solid #dbe5f1;border-radius:10px}
+        .table-scroll table.items{min-width:520px;margin:0;border:0;border-radius:0}
+        .summary{grid-template-columns:1fr;gap:12px}
+        .grand strong{font-size:18px}
+        .info{grid-template-columns:1fr;gap:10px}
+        .foot{flex-direction:column;align-items:flex-start;gap:4px}
+      }
       @media print{
         .no-print{display:none!important}
         body.is-preview{background:#fff;padding:0}
         body.is-preview .sheet{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0}
+        .table-scroll{overflow:visible;border:0;margin:0}
         @page{size:A4;margin:11mm}
       }
     </style></head><body' . $printBodyClass . '>'
@@ -637,8 +661,8 @@ function mt_build_quote_html(array $data, bool $forPrintView = false): string
         . '<div class="card"><h2>Emitido por</h2>' . $emisor . '</div>'
         . '<div class="card card--client"><h2>Cliente</h2>' . $clientHtml . '</div>'
         . '</div>'
-        . '<table class="items"><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">' . $priceColHeader . '</th><th class="num">Subtotal</th></tr></thead>'
-        . '<tbody>' . $rows . '</tbody></table>'
+        . '<div class="table-scroll"><table class="items"><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">' . $priceColHeader . '</th><th class="num">Subtotal</th></tr></thead>'
+        . '<tbody>' . $rows . '</tbody></table></div>'
         . '<div class="summary">' . $trust . '<div>' . $totalsTable . $grandBox . '<div class="tax-note">' . $taxNote . '</div></div></div>'
         . '<div class="' . $infoClass . '">' . $condsHtml . $bankHtml . '</div>'
         . $cta
