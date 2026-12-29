@@ -299,7 +299,8 @@
       validez_dias: Math.max(1, Math.min(90, Number(val("validez_dias")) || 15)),
       garantia: val("garantia"),
       forma_pago: val("forma_pago"),
-      condiciones: val("condiciones")
+      condiciones: val("condiciones"),
+      contact_whatsapp: val("contact_whatsapp")
     };
   };
 
@@ -321,6 +322,7 @@
       setVal("cliente_telefono", d.cliente?.telefono || "");
       setVal("cliente_direccion", d.cliente?.direccion || "");
       setVal("cliente_email", d.cliente?.email || "");
+      if (d.contact_whatsapp) setVal("contact_whatsapp", d.contact_whatsapp);
       setVal("discount_type", d.discount_type || "clp");
       setVal("discount_value", d.discount_value || 0);
       setVal("discount_reason", d.discount_reason || "");
@@ -439,6 +441,8 @@
     setVal("cliente_telefono", q.cliente?.telefono || "");
     setVal("cliente_direccion", q.cliente?.direccion || "");
     setVal("cliente_email", q.cliente?.email || "");
+    const savedContact = q.contact_whatsapp || q.company?.whatsapp || "";
+    if (savedContact) setVal("contact_whatsapp", savedContact);
     setVal("discount_type", q.discount_type || "clp");
     setVal("discount_value", q.discount_value || 0);
     setVal("discount_reason", q.discount_reason || "");

@@ -12,6 +12,7 @@ if (!mt_is_authed()) {
 $cfg = mt_config(true);
 $company = is_array($cfg['company'] ?? null) ? $cfg['company'] : [];
 $presets = is_array($cfg['presets'] ?? null) ? $cfg['presets'] : [];
+$contacts = mt_contacts($cfg);
 $name = (string) ($company['name'] ?? 'MultiTécnica');
 $tagline = (string) ($company['tagline'] ?? 'Climatización y Servicio Técnico');
 $csrf = mt_csrf_token();
@@ -31,6 +32,7 @@ $csrf = mt_csrf_token();
         'csrf' => $csrf,
         'company' => $company,
         'presets' => $presets,
+        'contacts' => $contacts,
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
   </script>
   <script src="cotizador-mt.js" defer></script>
@@ -105,6 +107,14 @@ $csrf = mt_csrf_token();
                 <input type="email" id="cliente_email" autocomplete="email" placeholder="cliente@correo.cl">
               </label>
             </div>
+            <label>
+              <span>WhatsApp de respuesta en el PDF</span>
+              <select id="contact_whatsapp">
+                <?php foreach ($contacts as $idx => $c): ?>
+                  <option value="<?= mt_h($c['whatsapp']) ?>"<?= $idx === 0 ? ' selected' : '' ?>><?= mt_h($c['label']) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </label>
           </div>
         </details>
 

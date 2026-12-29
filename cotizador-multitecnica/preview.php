@@ -53,6 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         (float) ($in['discount_value'] ?? 0)
     );
 
+    $previewCompany = mt_apply_contact_override(
+        $company,
+        $cfg,
+        (string) ($in['contact_whatsapp'] ?? '')
+    );
+
     $quote = [
         'number' => !empty($in['number']) ? (string) $in['number'] : 'VISTA PREVIA',
         'date' => date('d/m/Y'),
@@ -63,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'forma_pago' => (string) ($in['forma_pago'] ?? ''),
         'condiciones' => (string) ($in['condiciones'] ?? ''),
         'discount_reason' => (string) ($in['discount_reason'] ?? ''),
-        'company' => $company,
+        'company' => $previewCompany,
     ] + $totals;
 
     header('Content-Type: text/html; charset=utf-8');
