@@ -6,3 +6,7 @@ data/leads.jsonl
 cotizador/config.php
 cotizador/data/*.json
 cotizador/data/*.lock
+cola/config.php
+cola/data/*.json
+cola/data/*.lock
+

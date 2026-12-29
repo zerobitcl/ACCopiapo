@@ -196,7 +196,10 @@ const initBusiness = () => {
 const initWhatsAppFloat = () => {
   if (!BUSINESS.phone) return;
   if (document.querySelector(".whatsapp-float")) return;
-  if (window.location.pathname.indexOf("/cotizador/") === 0) return;
+  if (
+    window.location.pathname.indexOf("/cotizador/") === 0 ||
+    window.location.pathname.indexOf("/cola/") === 0
+  ) return;
 
   const digits = phoneDigits(BUSINESS.phone);
   const msg = defaultWaText(window.location.pathname);
@@ -304,20 +307,89 @@ const ensureHidden = (form, name, value) => {
   return input;
 };
 
+const formatCLP = (amount) => "$" + Math.round(Number(amount) || 0).toLocaleString("es-CL");
+
+const getLeadPricing = (form) => {
+  const serviceSelect = form.querySelector('#lead-servicio, [name="Servicio"]');
+  const sectorSelect = form.querySelector('#lead-sector, #lead-comuna, #footer-comuna, [name="Comuna"]');
+  const serviceOpt = serviceSelect && serviceSelect.selectedOptions ? serviceSelect.selectedOptions[0] : null;
+  const sectorOpt = sectorSelect && sectorSelect.selectedOptions ? sectorSelect.selectedOptions[0] : null;
+
+  const basePrice = serviceOpt ? Number(serviceOpt.getAttribute("data-base-price") || 0) : 0;
+  const ringAttr = sectorOpt ? (sectorOpt.getAttribute("data-ring") || "") : "";
+  const travelFee = sectorOpt ? Number(sectorOpt.getAttribute("data-travel-fee") || 0) : 0;
+  const sectorVal = sectorSelect ? sectorSelect.value : "";
+
+  const isNearby = ringAttr === "nearby" || travelFee > 0;
+  const isScheduledOrExtended =
+    ringAttr === "scheduled" ||
+    ringAttr === "extended" ||
+    Boolean(EXTENDED_COMMUNAS[sectorVal]);
+
+  return {
+    basePrice: basePrice > 0 ? basePrice : 0,
+    travelFee: isNearby ? (travelFee || 15000) : 0,
+    total: basePrice > 0 ? basePrice + (isNearby ? (travelFee || 15000) : 0) : 0,
+    ringAttr,
+    isNearby,
+    isScheduledOrExtended
+  };
+};
+
+const updateLeadPricePreview = (form) => {
+  const preview = form.querySelector("#lead-price-preview");
+  if (!preview) return;
+
+  const pricing = getLeadPricing(form);
+  if (!pricing.basePrice) {
+    preview.hidden = true;
+    preview.classList.remove("is-nearby");
+    preview.innerHTML = "";
+    return;
+  }
+
+  let label = "Valor referencial en Copiapó";
+  let amountText = formatCLP(pricing.basePrice);
+  let noteText = "Traslado incluido en Copiapó urbano · alrededores cercanos +$15.000.";
+
+  if (pricing.isNearby) {
+    label = "Valor referencial total (alrededores)";
+    amountText = formatCLP(pricing.total);
+    noteText =
+      "Base " +
+      formatCLP(pricing.basePrice) +
+      " + " +
+      formatCLP(pricing.travelFee) +
+      " traslado alrededores cercanos.";
+    preview.classList.add("is-nearby");
+  } else if (pricing.isScheduledOrExtended) {
+    label = "Valor base Copiapó";
+    amountText = formatCLP(pricing.basePrice) + " + traslado";
+    noteText = "El traslado y la fecha se confirman según ruta programada.";
+    preview.classList.remove("is-nearby");
+  } else {
+    preview.classList.remove("is-nearby");
+  }
+
+  preview.innerHTML =
+    '<span class="form-price-preview__label">' + label + "</span>" +
+    '<strong class="form-price-preview__amount">' + amountText + "</strong>" +
+    '<span class="form-price-preview__note">' + noteText + "</span>";
+  preview.hidden = false;
+};
+
 const buildQuickWaMessage = (form) => {
   const city = BUSINESS.city || "Copiapó";
   const servicio = formValue(form, "Servicio") || "venta e instalación";
   const sector = formValue(form, "Sector") || "";
   const tipo = formValue(form, "Tipo");
-  const sectorSelect = form.querySelector('[name="Sector"]');
-  const selectedSector = sectorSelect && sectorSelect.selectedOptions ? sectorSelect.selectedOptions[0] : null;
-  const ringAttr = selectedSector ? selectedSector.getAttribute("data-ring") : "";
-  const isOutsideCity = ringAttr === "scheduled" || ringAttr === "extended" || Boolean(EXTENDED_COMMUNAS[sector]);
+  const pricing = getLeadPricing(form);
+  const isOutsideCity = pricing.isNearby || pricing.isScheduledOrExtended;
   const isRefrigeration = servicio.toLowerCase().indexOf("refrigeraci") !== -1;
 
   let message = isRefrigeration
     ? "Hola, necesito cotizar " + servicio
-    : "Hola, necesito cotizar " + servicio + " de aire acondicionado";
+    : "Hola, quiero reservar / cotizar " + servicio;
 
   if (isOutsideCity) {
     message += ". Comuna / sector: " + sector;
@@ -325,6 +397,23 @@ const buildQuickWaMessage = (form) => {
     message += " en " + city + ". Sector: " + sector;
   }
   if (tipo) message += ". Tipo: " + tipo;
+  if (pricing.basePrice) {
+    if (pricing.isNearby) {
+      message +=
+        ". Valor referencial visto en web: " +
+        formatCLP(pricing.total) +
+        " (incluye " +
+        formatCLP(pricing.travelFee) +
+        " de traslado)";
+    } else if (pricing.isScheduledOrExtended) {
+      message +=
+        ". Valor base Copiapó visto en web: " +
+        formatCLP(pricing.basePrice) +
+        " + traslado según ruta";
+    } else {
+      message += ". Valor referencial visto en web: " + formatCLP(pricing.basePrice);
+    }
+  }
   if (form.dataset.prefillNote) message += ". " + form.dataset.prefillNote;
   return message + ".";
 };
@@ -367,15 +456,30 @@ const syncLeadRing = (form) => {
   const select = form.querySelector("#lead-sector, #lead-comuna, #footer-comuna, [name='Comuna']");
   const note = form.querySelector(".form-ring-note");
   const anilloInput = form.querySelector('[name="Anillo"]');
-  if (!select) return "Anillo Local";
+  if (!select) {
+    updateLeadPricePreview(form);
+    return "Anillo Local";
+  }
 
   const option = select.options[select.selectedIndex];
-  const ringAttr = option && option.getAttribute("data-ring");
+  const ringAttr = (option && option.getAttribute("data-ring")) || "";
+  const isNearby = ringAttr === "nearby";
   const extended = ringAttr === "extended" || ringAttr === "scheduled" || Boolean(EXTENDED_COMMUNAS[select.value]);
-  const label = extended ? "Ruta Extendida" : "Anillo Local";
+  const label = isNearby ? "Alrededores (+$15.000)" : (extended ? "Ruta Extendida" : "Anillo Local");
 
   if (anilloInput) anilloInput.value = label;
-  if (note) note.hidden = !extended;
+  if (note) {
+    if (isNearby) {
+      note.textContent = "Alrededores cercanos: se suman $15.000 de traslado al valor de Copiapó.";
+      note.hidden = false;
+    } else if (extended) {
+      note.textContent = "Esta zona se coordina mediante ruta programada desde Copiapó.";
+      note.hidden = false;
+    } else {
+      note.hidden = true;
+    }
+  }
+  updateLeadPricePreview(form);
   return label;
 };
 
@@ -453,10 +557,14 @@ const initLeadFormCoverage = () => {
 
     if (form.hasAttribute("data-wa-form")) {
       const sector = form.querySelector("#lead-sector");
+      const servicio = form.querySelector("#lead-servicio");
       if (sector) {
         sector.addEventListener("change", () => syncLeadRing(form));
-        syncLeadRing(form);
       }
+      if (servicio) {
+        servicio.addEventListener("change", () => updateLeadPricePreview(form));
+      }
+      syncLeadRing(form);
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         openFormWhatsApp(form);
@@ -524,10 +632,20 @@ const initFormPrefill = () => {
       }
     }
 
-    if (servicio) {
+    if (servicio || btu) {
       const servicioSelect = form.querySelector('#lead-servicio, #footer-servicio, [name="Servicio"]');
       if (servicioSelect && servicioSelect.tagName === "SELECT") {
-        selectOptionByValue(servicioSelect, decodeURIComponent(servicio));
+        let matched = false;
+        if (servicio) {
+          matched = selectOptionByValue(servicioSelect, decodeURIComponent(servicio));
+        }
+        if (!matched && btu) {
+          const btuNum = Number(btu);
+          if (btuNum === 9000 || btuNum === 12000 || btuNum === 18000) {
+            selectOptionByValue(servicioSelect, btuNum.toLocaleString("es-CL") + " BTU");
+          }
+        }
+        updateLeadPricePreview(form);
       }
     }
 

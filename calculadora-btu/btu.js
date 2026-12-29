@@ -3,6 +3,12 @@
   const EXTRA_PERSON_BTU = 600;
   const KITCHEN_BTU = 4000;
   const COMMERCIAL = [9000, 12000, 18000, 24000, 36000];
+  const PACK_PRICES = {
+    9000: 440000,
+    12000: 480000,
+    18000: 659990
+  };
+  const NEARBY_FEE = 15000;
 
   const ZONE_FACTOR = {
     copiapo: 1.15,
@@ -33,6 +39,31 @@
       if (COMMERCIAL[i] >= btu) return COMMERCIAL[i];
     }
     return COMMERCIAL[COMMERCIAL.length - 1];
+  };
+
+  const getPackEstimate = (commercial, zone) => {
+    const base = PACK_PRICES[commercial];
+    if (!base) return null;
+    if (zone === "copiapo") {
+      return {
+        amount: base,
+        html: `Equipo + instalación básica en Copiapó: <strong>$${fmt(base)}</strong> CLP (traslado incluido)`,
+        wa: `Valor referencial visto: $${fmt(base)} CLP.`
+      };
+    }
+    if (zone === "tierra-amarilla") {
+      const total = base + NEARBY_FEE;
+      return {
+        amount: total,
+        html: `Equipo + instalación básica en Tierra Amarilla: <strong>$${fmt(total)}</strong> CLP (incluye $${fmt(NEARBY_FEE)} traslado)`,
+        wa: `Valor referencial visto: $${fmt(total)} CLP (incluye $${fmt(NEARBY_FEE)} traslado).`
+      };
+    }
+    return {
+      amount: base,
+      html: `Valor base Copiapó: <strong>$${fmt(base)}</strong> CLP + traslado según ruta programada`,
+      wa: `Valor base Copiapó visto: $${fmt(base)} CLP + traslado según ruta.`
+    };
   };
 
   const readState = () => {
@@ -93,7 +124,7 @@
     return { btu, commercial, lines };
   };
 
-  const updateWhatsApp = (commercial, zoneLabel) => {
+  const updateWhatsApp = (commercial, zoneLabel, pack) => {
     const phone = typeof BUSINESS !== "undefined" && BUSINESS.phone ? BUSINESS.phone : "";
     const link = document.querySelector("[data-calc-whatsapp]");
     if (!link) return;
@@ -102,7 +133,8 @@
       return;
     }
     const digits = phone.replace(/\D/g, "");
-    const msg = `Hola, usé la calculadora de BTU. Me salió aproximadamente ${fmt(commercial)} BTU para un espacio en ${zoneLabel}. ¿Me ayudan a cotizar la instalación?`;
+    const pricePart = pack ? " " + pack.wa : "";
+    const msg = `Hola, usé la calculadora de BTU. Me salió aproximadamente ${fmt(commercial)} BTU para un espacio en ${zoneLabel}.${pricePart} ¿Me ayudan a confirmar cupo de instalación?`;
     link.hidden = false;
     link.href = "https://wa.me/" + digits + "?text=" + encodeURIComponent(msg);
   };
@@ -111,7 +143,9 @@
     const cotizar = document.querySelector("[data-calc-cotizar]");
     if (!cotizar) return;
     const qs = new URLSearchParams({
-      servicio: "Montaje aire acondicionado",
+      servicio: PACK_PRICES[commercial]
+        ? `Split Inverter ${fmt(commercial)} BTU + instalación`
+        : "Montaje aire acondicionado",
       zona: zone,
       btu: String(commercial),
       m2: String(m2 || "")
@@ -137,29 +171,34 @@
     if (!state.m2) {
       output.innerHTML = `
         <p class="calc-result__hint">Ingresa los metros cuadrados del espacio para ver la capacidad recomendada.</p>
-        <p class="calc-result__note">Referencia orientativa para Atacama. Un técnico confirma en visita.</p>`;
-      updateWhatsApp(12000, ZONE_LABEL[state.zone]);
+        <p class="calc-result__note">Referencia orientativa para Atacama. Packs Split + instalación desde <strong>$440.000</strong> en Copiapó.</p>`;
+      updateWhatsApp(12000, ZONE_LABEL[state.zone], getPackEstimate(12000, state.zone));
       updateCotizar(12000, "", state.zone);
       return;
     }
 
     const { btu, commercial, lines } = calc(state);
     const zoneLabel = ZONE_LABEL[state.zone] || state.zone;
+    const pack = getPackEstimate(commercial, state.zone);
     const rows = lines
       .map((row) => {
         const sign = row.value >= 0 ? "+" : "";
         return `<li><span>${row.label}</span><strong>${sign}${fmt(row.value)}</strong></li>`;
       })
       .join("");
+    const priceHtml = pack
+      ? `<p class="calc-result__price">${pack.html}</p>`
+      : `<p class="calc-result__price">Equipos sobre 18.000 BTU se cotizan según proyecto y factibilidad eléctrica.</p>`;
 
     output.innerHTML = `
       <p class="calc-result__kicker">Capacidad estimada</p>
       <p class="calc-result__btu"><strong>${fmt(btu)}</strong> <span>BTU calculados</span></p>
       <p class="calc-result__equipo">Equipo comercial sugerido: <strong>${fmt(commercial)} BTU</strong></p>
+      ${priceHtml}
       <ul class="calc-result__breakdown" aria-label="Desglose del cálculo">${rows}</ul>
       <p class="calc-result__note">Es una guía para Copiapó y Atacama. Orientación, aislamiento y uso real se confirman en la visita técnica.</p>`;
 
-    updateWhatsApp(commercial, zoneLabel);
+    updateWhatsApp(commercial, zoneLabel, pack);
     updateCotizar(commercial, state.m2, state.zone);
 
     const key = commercial + "|" + state.zone + "|" + state.m2;
