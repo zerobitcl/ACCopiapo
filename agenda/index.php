@@ -21,7 +21,7 @@ $tagline = (string) ($company['tagline'] ?? 'Coordinación de instalaciones');
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#071928">
-  <title>Acceso · Cola de Instalaciones <?= cola_h($name) ?></title>
+  <title>Acceso · Agenda de Instalaciones <?= cola_h($name) ?></title>
   <link rel="stylesheet" href="cola.css">
 </head>
 <body class="login-body">
@@ -33,7 +33,7 @@ $tagline = (string) ($company['tagline'] ?? 'Coordinación de instalaciones');
         <h1 id="login-title"><?= cola_h($name) ?></h1>
       </div>
     </div>
-    <p class="login-lead"><?= cola_h($tagline) ?> · Cola FIFO, link para el técnico y control de comisiones.</p>
+    <p class="login-lead"><?= cola_h($tagline) ?> · Agenda FIFO, link para tu equipo y control de comisiones.</p>
 
     <form id="pin-form" class="pin-form" autocomplete="off">
       <label for="pin">

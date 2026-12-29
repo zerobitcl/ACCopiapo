@@ -33,7 +33,7 @@ function cola_config(): array
         }
     }
 
-    // Overrides locales específicos de /cola/ si existe cola/config.php.
+    // Overrides locales específicos de /agenda/ si existe agenda/config.php.
     $localCfgPath = __DIR__ . '/config.php';
     if (is_file($localCfgPath)) {
         $localCfg = require $localCfgPath;
@@ -54,7 +54,7 @@ function cola_boot_session(): void
     session_name('sa_cola');
     session_set_cookie_params([
         'lifetime' => 0,
-        'path' => '/cola/',
+        'path' => '/agenda/',
         'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https'),
         'httponly' => true,
@@ -245,7 +245,7 @@ function cola_base_url(): string
         || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
     $scheme = $isHttps ? 'https' : 'http';
     $host = (string) ($_SERVER['HTTP_HOST'] ?? 'www.aireacondicionadocopiapo.cl');
-    return $scheme . '://' . $host . '/cola';
+    return $scheme . '://' . $host . '/agenda';
 }
 
 function cola_clean_text(string $raw, int $max = 300, bool $multiline = false): string
@@ -287,7 +287,7 @@ function cola_sort_jobs_fifo(array $jobs): array
 }
 
 /**
- * Filtra campos sensibles antes de entregar trabajos al técnico.
+ * Filtra campos sensibles antes de entregar trabajos al equipo.
  * Nunca expone comision ni comision_pagada.
  */
 function cola_public_job_for_tech(array $job): array

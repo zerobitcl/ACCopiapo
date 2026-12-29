@@ -602,11 +602,11 @@ function mt_build_quote_html(array $data, bool $forPrintView = false): string
 }
 
 /**
- * Lee clientes activos desde ../cola/data/jobs.json (sin exponer comisiones).
+ * Lee clientes activos desde ../agenda/data/jobs.json (sin exponer comisiones).
  */
 function mt_read_cola_clients(): array
 {
-    $path = dirname(__DIR__) . '/cola/data/jobs.json';
+    $path = dirname(__DIR__) . '/agenda/data/jobs.json';
     if (!is_file($path) || !is_readable($path)) {
         return [];
     }

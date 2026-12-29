@@ -193,7 +193,7 @@
       buttons.push(`<button class="btn btn--primary btn--sm" type="button" data-action="open-schedule" data-id="${esc(job.id)}">${isSched ? "Reagendar" : "Agendar"}</button>`);
       buttons.push(`<button class="btn btn--accent btn--sm" type="button" data-action="mark-done" data-id="${esc(job.id)}">Instalación hecha</button>`);
     } else if (MODE === "admin") {
-      buttons.push(`<button class="btn btn--ghost btn--sm" type="button" data-action="reopen" data-id="${esc(job.id)}">Volver a cola</button>`);
+      buttons.push(`<button class="btn btn--ghost btn--sm" type="button" data-action="reopen" data-id="${esc(job.id)}">Volver a la agenda</button>`);
     }
     buttons.push(`<button class="btn btn--ghost btn--sm" type="button" data-action="open-note" data-id="${esc(job.id)}">Nota / No contesta</button>`);
 
@@ -220,7 +220,7 @@
           <span><strong>Teléfono:</strong> ${esc(job.telefono)}</span>
         </p>
         ${job.notas_admin ? `<p class="job-note"><strong>Detalle filtro:</strong> ${esc(job.notas_admin)}</p>` : ""}
-        ${job.notas_tecnico ? `<p class="job-note job-note--tech"><strong>Nota técnico:</strong> ${esc(job.notas_tecnico)}</p>` : ""}
+        ${job.notas_tecnico ? `<p class="job-note job-note--tech"><strong>Nota del equipo:</strong> ${esc(job.notas_tecnico)}</p>` : ""}
         ${commissionHtml}
         <div class="job-actions">${buttons.join("")}</div>
         ${renderInlinePanel(job)}
@@ -249,7 +249,7 @@
     const waLink = document.getElementById("btn-wa-link");
     if (urlInput && adminState.tech_url) urlInput.value = adminState.tech_url;
     if (waLink && adminState.tech_url) {
-      const msg = "Hola, aquí tienes el link en vivo con la cola de clientes listos (ordenados desde el que lleva más tiempo esperando): " + adminState.tech_url;
+      const msg = "Hola, aquí tienes el link en vivo con los clientes listos (ordenados desde el que lleva más tiempo esperando): " + adminState.tech_url;
       waLink.href = "https://wa.me/?text=" + encodeURIComponent(msg);
     }
 
@@ -365,7 +365,7 @@
     });
 
     document.getElementById("btn-copy-link")?.addEventListener("click", () => {
-      copyText(adminState.tech_url || "", "Link copiado. Envíalo a tu técnico.");
+      copyText(adminState.tech_url || "", "Link copiado. Envíalo a tu equipo.");
     });
 
     document.getElementById("btn-rotate-link")?.addEventListener("click", async () => {
@@ -428,7 +428,7 @@
         currentTab = "en_cola";
         updateActiveTabUI();
         await loadData();
-        toast("Cliente agregado a la cola FIFO.");
+        toast("Cliente agregado a la agenda.");
       } catch (err) {
         toast(err.message);
       } finally {
@@ -564,7 +564,7 @@
       } else if (action === "reopen" && MODE === "admin") {
         await apiPost({ action: "update", id, estado: "en_cola" });
         await loadData();
-        toast("Cliente devuelto a la cola.");
+        toast("Cliente devuelto a la agenda.");
       } else if (action === "discard" && MODE === "admin") {
         await apiPost({ action: "update", id, estado: "descartado" });
         await loadData();
