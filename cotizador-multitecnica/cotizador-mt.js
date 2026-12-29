@@ -48,7 +48,6 @@
     resultNumber: document.getElementById("result-number"),
     resultMsg: document.getElementById("result-msg"),
     resultDownload: document.getElementById("result-download"),
-    resultPreview: document.getElementById("result-preview"),
     resultWa: document.getElementById("result-whatsapp"),
     resultNew: document.getElementById("result-new"),
     resultClose: document.getElementById("result-close"),
@@ -392,11 +391,10 @@
       ? data.warning
       : (data.engine === "api2pdf"
           ? "PDF generado en la nube y guardado en el historial."
-          : "Cotización guardada. Abre la vista A4 para imprimir o guardar como PDF.");
+          : "Cotización guardada. Toca “Abrir / Descargar PDF” y elige Guardar como PDF.");
     const pdfHref = data.pdf_url || q.pdf_url || q.preview_url || "#";
     const previewHref = data.preview_url || q.preview_url || pdfHref;
     els.resultDownload.href = pdfHref;
-    els.resultPreview.href = previewHref;
     const shareUrl = absoluteUrl(data.engine === "api2pdf" ? pdfHref : previewHref);
     const target = cleanPhone(q.cliente?.telefono) || cleanPhone(CFG.company?.whatsapp);
     const msg = `Hola ${q.cliente?.nombre || ""}, te envío la cotización ${q.number || ""} de ${CFG.company?.name || "MultiTécnica"} por un total de ${fmtClp(q.total || 0)}.`;

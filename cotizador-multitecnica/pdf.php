@@ -111,6 +111,7 @@ $dateDisplay = date('d/m/Y', strtotime($createdAt) ?: time());
 $htmlData = [
     'number' => $number,
     'date' => $dateDisplay,
+    'created_at' => $createdAt,
     'cliente' => $cliente,
     'items' => $items,
     'discount_reason' => $discountReason,
@@ -166,7 +167,7 @@ if ($apiKey !== '' && $apiKey !== 'TU_API2PDF_KEY_AQUI' && function_exists('curl
                 $warning = 'No se pudo generar en la nube; abriendo vista lista para imprimir/guardar PDF.';
             }
         } else {
-            $warning = 'Sin conexión con el servicio de PDF en la nube; usando vista A4 lista para guardar como PDF.';
+            $warning = 'Sin conexión con el servicio de PDF en la nube; abriendo el documento listo para guardar como PDF.';
         }
     }
 }
