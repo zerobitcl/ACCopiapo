@@ -39,7 +39,7 @@ $tagline = (string) ($company['tagline'] ?? 'Climatización y Servicio Técnico'
     </div>
     <p class="eyebrow">Cotizador privado</p>
     <h1 id="login-title" class="visually-hidden">Cotizador <?= mt_h($name) ?></h1>
-    <p class="login-lead"><?= mt_h($tagline) ?> · Catálogo rápido, cálculo de IVA/descuentos, vista previa A4 e historial.</p>
+    <p class="login-lead"><?= mt_h($tagline) ?> · Catálogo rápido, cálculo de IVA/descuentos, PDF con tu marca e historial.</p>
 
     <form id="pin-form" class="pin-form" autocomplete="off">
       <label for="pin">

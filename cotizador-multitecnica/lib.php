@@ -317,6 +317,7 @@ function mt_format_item_desc(string $raw): string
     }
     $lines = explode("\n", $text);
     $out = [];
+    $titleDone = false;
     foreach ($lines as $line) {
         $trimmed = rtrim($line);
         if ($trimmed === '') {
@@ -326,16 +327,29 @@ function mt_format_item_desc(string $raw): string
         $escaped = mt_h($trimmed);
         if (preg_match('/^([•\-\*]|\d+[\.\)])\s+/u', $trimmed)) {
             $out[] = '<span class="bullet">' . $escaped . '</span>';
+        } elseif (!$titleDone) {
+            // La primera línea del ítem se destaca como título.
+            $out[] = '<span class="it-title">' . $escaped . '</span>';
         } else {
             $out[] = $escaped . '<br>';
         }
+        $titleDone = true;
     }
     $html = implode('', $out);
     return preg_replace('/(?:<br>)+$/', '', $html) ?? $html;
 }
 
+function mt_fmt_qty($qty): string
+{
+    $q = (float) $qty;
+    if (floor($q) === $q) {
+        return (string) (int) $q;
+    }
+    return str_replace('.', ',', rtrim(rtrim(number_format($q, 2, '.', ''), '0'), '.'));
+}
+
 /**
- * Construye el HTML A4 de la cotización MultiTécnica.
+ * Construye el HTML de la cotización MultiTécnica (documento PDF).
  * Se usa tanto para Api2Pdf como para preview.php (impresión directa a PDF).
  */
 function mt_build_quote_html(array $data, bool $forPrintView = false): string
@@ -356,6 +370,15 @@ function mt_build_quote_html(array $data, bool $forPrintView = false): string
     $address = trim((string) ($company['address'] ?? ''));
     $bankDetails = trim((string) ($company['bank_details'] ?? ''));
 
+    $number = (string) ($data['number'] ?? 'BORRADOR');
+    $validez = max(1, (int) ($data['validez_dias'] ?? 15));
+    $createdTs = !empty($data['created_at']) ? (strtotime((string) $data['created_at']) ?: time()) : time();
+    $dateDisplay = (string) ($data['date'] ?? date('d/m/Y', $createdTs));
+    $validUntil = date('d/m/Y', $createdTs + $validez * 86400);
+    $garantia = trim((string) ($data['garantia'] ?? '90 días en mano de obra'));
+    $formaPago = trim((string) ($data['forma_pago'] ?? ''));
+    $condiciones = trim((string) ($data['condiciones'] ?? ''));
+
     $logoSrc = '';
     $logoCandidates = [
         dirname(__DIR__) . '/img/logo-multitecnica-pdf.png' => 'image/png',
@@ -368,19 +391,24 @@ function mt_build_quote_html(array $data, bool $forPrintView = false): string
         }
     }
 
+    // Ítems
     $priceColHeader = $taxMode === 'neto_mas_iva' ? 'P. unit. neto' : 'P. unitario';
     $rows = '';
+    $i = 0;
     foreach ($items as $item) {
+        $i++;
         $rows .= '<tr>'
+            . '<td class="idx">' . sprintf('%02d', $i) . '</td>'
             . '<td class="desc">' . mt_format_item_desc((string) ($item['descripcion'] ?? '')) . '</td>'
-            . '<td class="num">' . mt_h((string) ($item['cantidad'] ?? '')) . '</td>'
+            . '<td class="num">' . mt_h(mt_fmt_qty($item['cantidad'] ?? 0)) . '</td>'
             . '<td class="num">' . mt_h(mt_clp((int) ($item['precio'] ?? 0))) . '</td>'
-            . '<td class="num">' . mt_h(mt_clp((int) ($item['subtotal'] ?? 0))) . '</td>'
+            . '<td class="num sub">' . mt_h(mt_clp((int) ($item['subtotal'] ?? 0))) . '</td>'
             . '</tr>';
     }
 
-    $totalsRows = '';
+    // Totales
     $itemsSum = (int) ($data['items_sum'] ?? $data['neto'] ?? 0);
+    $totalsRows = '';
     if ($discountAmount > 0) {
         $totalsRows .= '<tr><td>Subtotal</td><td class="num">' . mt_h(mt_clp($itemsSum)) . '</td></tr>';
         $labelDisc = 'Descuento';
@@ -388,58 +416,80 @@ function mt_build_quote_html(array $data, bool $forPrintView = false): string
             $labelDisc .= ' (' . mt_h((string) $data['discount_value']) . '%)';
         }
         if ($discountReason !== '') {
-            $labelDisc .= ' — ' . mt_h($discountReason);
+            $labelDisc .= ' · ' . mt_h($discountReason);
         }
         $totalsRows .= '<tr class="disc"><td>' . $labelDisc . '</td><td class="num">-' . mt_h(mt_clp($discountAmount)) . '</td></tr>';
     }
-
     if ($taxMode === 'neto_mas_iva') {
         $totalsRows .= '<tr><td>Neto</td><td class="num">' . mt_h(mt_clp((int) ($data['neto'] ?? 0))) . '</td></tr>';
         $totalsRows .= '<tr><td>IVA 19%</td><td class="num">' . mt_h(mt_clp((int) ($data['iva'] ?? 0))) . '</td></tr>';
-        $totalsRows .= '<tr class="grand"><td>Total a pagar</td><td class="num">' . mt_h(mt_clp((int) ($data['total'] ?? 0))) . '</td></tr>';
+        $grandLabel = 'Total a pagar';
+        $taxNote = 'Valores netos + IVA 19% · CLP';
     } elseif ($taxMode === 'iva_incluido') {
         $totalsRows .= '<tr><td>Neto (ref.)</td><td class="num">' . mt_h(mt_clp((int) ($data['neto'] ?? 0))) . '</td></tr>';
         $totalsRows .= '<tr><td>IVA 19% incluido</td><td class="num">' . mt_h(mt_clp((int) ($data['iva'] ?? 0))) . '</td></tr>';
-        $totalsRows .= '<tr class="grand"><td>Total (IVA incl.)</td><td class="num">' . mt_h(mt_clp((int) ($data['total'] ?? 0))) . '</td></tr>';
+        $grandLabel = 'Total IVA incluido';
+        $taxNote = 'Valores con IVA 19% incluido · CLP';
     } else {
-        $totalsRows .= '<tr class="grand"><td>Total final</td><td class="num">' . mt_h(mt_clp((int) ($data['total'] ?? 0))) . '</td></tr>';
+        $grandLabel = 'Total final';
+        $taxNote = 'Valores finales en pesos chilenos (CLP)';
     }
+    $totalsTable = $totalsRows !== '' ? '<table class="totals">' . $totalsRows . '</table>' : '';
+    $grandBox = '<div class="grand"><span>' . $grandLabel . '</span><strong>' . mt_h(mt_clp((int) ($data['total'] ?? 0))) . '</strong></div>';
 
-    $metaLines = '<strong>' . mt_h((string) ($data['number'] ?? 'BORRADOR')) . '</strong>';
-    $metaLines .= '<div>Fecha: ' . mt_h((string) ($data['date'] ?? date('d/m/Y'))) . '</div>';
+    // Emisor
+    $emisor = '<div class="name">' . $companyName . '</div>';
     if ($phone !== '') {
-        $metaLines .= '<div>WhatsApp: ' . mt_h($phone) . '</div>';
+        $emisor .= '<div class="kv"><span>WhatsApp</span><b>' . mt_h($phone) . '</b></div>';
     }
     if ($rutCo !== '') {
-        $metaLines .= '<div>RUT: ' . mt_h($rutCo) . '</div>';
+        $emisor .= '<div class="kv"><span>RUT</span><b>' . mt_h($rutCo) . '</b></div>';
     }
     if ($email !== '') {
-        $metaLines .= '<div>' . mt_h($email) . '</div>';
+        $emisor .= '<div class="kv"><span>Email</span><b>' . mt_h($email) . '</b></div>';
     }
     if ($address !== '') {
-        $metaLines .= '<div>' . mt_h($address) . '</div>';
+        $emisor .= '<div class="kv"><span>Dirección</span><b>' . mt_h($address) . '</b></div>';
     }
 
-    $clientLines = '<div><strong>' . mt_h((string) ($cliente['nombre'] ?? '—')) . '</strong></div>';
-    if (!empty($cliente['rut'])) {
-        $clientLines .= '<div>RUT: ' . mt_h((string) $cliente['rut']) . '</div>';
-    }
-    if (!empty($cliente['telefono'])) {
-        $clientLines .= '<div>WhatsApp / Tel: ' . mt_h((string) $cliente['telefono']) . '</div>';
-    }
-    if (!empty($cliente['direccion'])) {
-        $clientLines .= '<div>Dirección: ' . mt_h((string) $cliente['direccion']) . '</div>';
-    }
-    if (!empty($cliente['email'])) {
-        $clientLines .= '<div>Email: ' . mt_h((string) $cliente['email']) . '</div>';
+    // Cliente
+    $clientHtml = '<div class="name">' . mt_h((string) ($cliente['nombre'] ?? '—')) . '</div>';
+    foreach ([['rut', 'RUT'], ['telefono', 'WhatsApp'], ['direccion', 'Dirección'], ['email', 'Email']] as [$key, $label]) {
+        if (!empty($cliente[$key])) {
+            $clientHtml .= '<div class="kv"><span>' . $label . '</span><b>' . mt_h((string) $cliente[$key]) . '</b></div>';
+        }
     }
 
-    $bankBlock = $bankDetails !== ''
-        ? '<div class="bank"><strong>Datos para transferencia</strong><div>' . nl2br(mt_h($bankDetails)) . '</div></div>'
+    // Íconos (SVG inline, sin dependencias externas)
+    $icoShield = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0095eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
+    $icoClock = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0095eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    $icoChat = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1fae58" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>';
+
+    $trust = '<div class="trust">'
+        . '<div>' . $icoShield . '<span>Técnicos con certificación SEC</span></div>'
+        . ($garantia !== '' ? '<div>' . $icoClock . '<span>Garantía: ' . mt_h($garantia) . '</span></div>' : '')
+        . '<div>' . $icoChat . '<span>Atención y coordinación por WhatsApp</span></div>'
+        . '</div>';
+
+    // Condiciones + transferencia
+    $condsHtml = '<div class="card"><h2>Condiciones</h2>'
+        . '<p><strong>Validez:</strong> ' . $validez . ' días (hasta ' . mt_h($validUntil) . ')</p>'
+        . ($garantia !== '' ? '<p><strong>Garantía:</strong> ' . mt_h($garantia) . '</p>' : '')
+        . ($formaPago !== '' ? '<p><strong>Forma de pago:</strong> ' . mt_h($formaPago) . '</p>' : '')
+        . ($condiciones !== '' ? '<p class="extra">' . nl2br(mt_h($condiciones)) . '</p>' : '')
+        . '</div>';
+    $bankHtml = $bankDetails !== ''
+        ? '<div class="card card--bank"><h2>Datos para transferencia</h2><p>' . nl2br(mt_h($bankDetails)) . '</p></div>'
+        : '';
+    $infoClass = $bankHtml !== '' ? 'info' : 'info single';
+
+    $cta = $phone !== ''
+        ? '<div class="cta">' . str_replace('width="16" height="16"', 'width="22" height="22"', $icoChat)
+            . '<div><b>¿Te acomoda la propuesta?</b> Responde por WhatsApp al <b>' . mt_h($phone) . '</b> indicando la cotización <b>' . mt_h($number) . '</b> y agendamos la visita.</div></div>'
         : '';
 
     $brandMark = $logoSrc !== ''
-        ? '<img class="logo" src="' . $logoSrc . '" width="188" height="53" alt="' . $companyName . '">'
+        ? '<img class="logo" src="' . $logoSrc . '" width="200" height="57" alt="' . $companyName . '">'
         : '<div class="logo-text">' . $companyName . '</div>';
 
     $printToolbar = '';
@@ -447,91 +497,107 @@ function mt_build_quote_html(array $data, bool $forPrintView = false): string
     if ($forPrintView) {
         $printBodyClass = ' class="is-preview"';
         $printToolbar = '<div class="print-bar no-print">'
-            . '<span>Vista previa A4 · ' . mt_h((string) ($data['number'] ?? 'Cotización')) . '</span>'
+            . '<span>Cotización ' . mt_h($number) . '</span>'
             . '<div class="print-bar__btns">'
-            . '<button type="button" onclick="window.print()">Imprimir / Guardar PDF</button>'
+            . '<button type="button" onclick="window.print()">Descargar PDF</button>'
             . '<button type="button" class="btn-close" onclick="window.close()">Cerrar</button>'
             . '</div></div>';
     }
 
-    $taxNote = $taxMode === 'final'
-        ? '<div class="tax-note">Valores finales expresados en pesos chilenos (CLP).</div>'
-        : ($taxMode === 'iva_incluido'
-            ? '<div class="tax-note">Valores con IVA 19% incluido, expresados en pesos chilenos (CLP).</div>'
-            : '<div class="tax-note">Valores netos más IVA 19%, expresados en pesos chilenos (CLP).</div>');
-
     return '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        . '<title>Cotización ' . mt_h((string) ($data['number'] ?? '')) . ' · ' . $companyName . '</title>'
+        . '<title>Cotización ' . mt_h($number) . ' · ' . $companyName . '</title>'
         . '<style>
       *{box-sizing:border-box}
       html,body{margin:0;padding:0;background:#fff}
-      body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0b1f3a;font-size:11.5px;line-height:1.38}
+      body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0f172a;font-size:11px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       body.is-preview{background:#e7edf5;padding:18px 12px 36px}
       .print-bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;max-width:794px;margin:0 auto 14px;padding:10px 14px;border-radius:12px;background:#08246b;color:#fff;font-weight:700;font-size:13px;box-shadow:0 10px 26px rgba(8,36,107,0.24)}
       .print-bar__btns{display:flex;gap:8px}
       .print-bar button{border:0;border-radius:8px;padding:8px 14px;font-weight:800;font-size:12.5px;cursor:pointer;background:#0095eb;color:#fff}
       .print-bar .btn-close{background:rgba(255,255,255,0.18)}
       .sheet{background:#fff}
-      body.is-preview .sheet{max-width:794px;margin:0 auto;padding:24px 28px;border-radius:12px;box-shadow:0 14px 36px rgba(8,36,107,0.12)}
-      .wrap{padding:10px 14px 8px}
-      .head{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:3px solid #0095eb;padding-bottom:12px;margin-bottom:12px}
-      .brand{display:grid;gap:3px}
-      .logo{width:188px;height:53px;object-fit:contain;display:block}
-      .logo-text{font-size:20px;font-weight:900;color:#08246b}
-      .tag{margin:0;color:#0072bc;font-weight:700;font-size:10.5px;letter-spacing:0.01em}
-      .meta{text-align:right;font-size:10.5px;color:#334155;line-height:1.42}
-      .meta strong{display:block;font-size:14px;color:#08246b;margin-bottom:2px}
-      .box{border:1px solid #d7e3f2;border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#f6f9fd}
-      .box h2{margin:0 0 5px;font-size:11px;color:#08246b;text-transform:uppercase;letter-spacing:0.05em}
-      .client-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;font-size:11px}
-      table{width:100%;border-collapse:collapse;margin:6px 0 10px}
-      thead{display:table-header-group}
-      tr{page-break-inside:auto;break-inside:auto}
-      th,td{padding:8px 8px;border-bottom:1px solid #e1e9f3;vertical-align:top}
-      th{background:#08246b;color:#fff;text-align:left;font-size:10.5px;font-weight:700}
-      .desc{word-wrap:break-word;overflow-wrap:anywhere;line-height:1.42;font-size:10.5px}
-      .desc .bullet{display:block;padding-left:12px;text-indent:-12px;margin:1px 0 1px 4px}
+      body.is-preview .sheet{max-width:794px;margin:0 auto;padding:28px 32px;border-radius:14px;box-shadow:0 14px 36px rgba(8,36,107,0.12)}
+      .stripe{height:6px;border-radius:6px;background:linear-gradient(90deg,#08246b 0%,#0095eb 70%,#38bdf8 100%);margin-bottom:16px}
+      .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+      .logo{width:200px;height:57px;object-fit:contain;display:block}
+      .logo-text{font-size:22px;font-weight:900;color:#08246b}
+      .tag{margin:4px 0 0;color:#0072bc;font-weight:700;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase}
+      .doc{text-align:right}
+      .doc h1{margin:0;font-size:24px;line-height:1;letter-spacing:0.16em;color:#08246b;font-weight:900}
+      .doc .no{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#08246b;color:#fff;font-weight:800;font-size:11.5px;letter-spacing:0.03em}
+      .doc .dates{margin-top:8px;display:grid;grid-template-columns:auto auto;gap:2px 10px;justify-content:end;font-size:10.5px;color:#64748b}
+      .doc .dates b{color:#0f172a;text-align:right}
+      .parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+      .card{border:1px solid #dbe5f1;border-radius:10px;padding:11px 13px;background:#f8fbff}
+      .card--client{border-color:#bfdcf5;background:#eff7fe;border-left:4px solid #0095eb}
+      .card--bank{border-left:4px solid #1fae58;background:#f4fbf7;border-color:#cdebd9}
+      .card h2{margin:0 0 6px;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#0072bc}
+      .card p{margin:0 0 3px;font-size:10.3px;color:#334155}
+      .card .extra{margin-top:5px;color:#475569}
+      .name{font-size:13px;font-weight:800;color:#08246b;margin-bottom:4px}
+      .kv{display:flex;gap:8px;font-size:10.5px;color:#334155;margin-top:1px}
+      .kv span{color:#64748b;min-width:58px}
+      .kv b{font-weight:600;color:#0f172a;overflow-wrap:anywhere}
+      table.items{width:100%;border-collapse:separate;border-spacing:0;margin:0 0 14px;border:1px solid #dbe5f1;border-radius:10px;overflow:hidden}
+      .items thead{display:table-header-group}
+      .items th{background:#08246b;color:#fff;text-align:left;font-size:9px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:9px 10px}
+      .items th.num{text-align:right}
+      .items td{padding:10px;border-top:1px solid #e6edf6;vertical-align:top}
+      .items tbody tr:first-child td{border-top:0}
+      .items tbody tr:nth-child(even) td{background:#f8fbff}
+      .items tr{break-inside:avoid;page-break-inside:avoid}
+      .idx{width:1%;color:#0095eb;font-weight:900;font-size:11px}
+      .desc{overflow-wrap:anywhere;color:#475569;font-size:10.3px}
+      .desc .it-title{display:block;color:#08246b;font-weight:800;font-size:11.5px;margin-bottom:3px}
+      .desc .bullet{display:block;padding-left:11px;text-indent:-11px;margin:1px 0}
       .num{text-align:right;white-space:nowrap;width:1%;font-size:11px}
-      .totals{width:280px;margin-left:auto;margin-bottom:8px}
-      .totals td{border:0;padding:4px 0;font-size:11px}
-      .totals .disc td{color:#b45309;font-weight:600}
-      .totals .grand td{font-size:13.5px;font-weight:900;color:#08246b;border-top:2px solid #0095eb;padding-top:6px}
-      .closing{page-break-inside:avoid;break-inside:avoid}
-      .conds{font-size:10.2px;color:#334155;line-height:1.42}
-      .bank{margin-top:8px;padding:8px 10px;border-radius:6px;background:#eef6ff;border-left:3px solid #0095eb;color:#0b1f3a;font-size:10.2px}
-      .tax-note{margin-top:6px;font-size:9.8px;color:#64748b}
-      .foot{margin-top:10px;padding:10px;border-radius:8px;background:#08246b;color:#fff;text-align:center;font-weight:700;font-size:10.5px}
-      .badge{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:999px;background:#0095eb;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:0.03em}
+      .items td.sub{font-weight:800;color:#08246b}
+      .summary{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:end;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px}
+      .totals{width:100%;border-collapse:collapse}
+      .totals td{padding:4px 2px;font-size:11px;color:#334155;border-bottom:1px dashed #dbe5f1}
+      .totals .disc td{color:#b45309;font-weight:700}
+      .grand{margin-top:8px;border-radius:10px;background:linear-gradient(135deg,#08246b,#0a3a9e);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+      .grand span{font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;opacity:0.92}
+      .grand strong{font-size:21px;font-weight:900;letter-spacing:0.01em}
+      .tax-note{margin-top:5px;font-size:9.3px;color:#64748b;text-align:right}
+      .trust{display:grid;gap:6px}
+      .trust div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#f1f7fd;font-size:10.3px;color:#0f172a;font-weight:600}
+      .trust svg{flex:none}
+      .info{display:grid;grid-template-columns:1fr 1fr;gap:12px;break-inside:avoid;page-break-inside:avoid;margin-bottom:12px}
+      .info.single{grid-template-columns:1fr}
+      .cta{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:#ecfdf3;border:1px solid #b7ebcb;color:#14532d;font-size:10.8px;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px}
+      .cta svg{flex:none}
+      .cta b{color:#0f5132}
+      .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:9px;border-top:2px solid #0095eb;font-size:9.3px;color:#64748b}
+      .foot strong{color:#08246b}
       @media print{
         .no-print{display:none!important}
         body.is-preview{background:#fff;padding:0}
         body.is-preview .sheet{max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0}
-        @page{size:A4;margin:10mm}
+        @page{size:A4;margin:11mm}
       }
     </style></head><body' . $printBodyClass . '>'
         . $printToolbar
-        . '<div class="sheet"><div class="wrap">'
+        . '<div class="sheet">'
+        . '<div class="stripe"></div>'
         . '<div class="head">'
-        . '<div class="brand">' . $brandMark . '<p class="tag">' . $tagline . '</p></div>'
-        . '<div class="meta">' . $metaLines . '</div>'
+        . '<div class="brand">' . $brandMark . ($logoSrc === '' ? '<p class="tag">' . $tagline . '</p>' : '') . '</div>'
+        . '<div class="doc"><h1>COTIZACIÓN</h1><div class="no">N° ' . mt_h($number) . '</div>'
+        . '<div class="dates"><span>Emisión</span><b>' . mt_h($dateDisplay) . '</b><span>Válida hasta</span><b>' . mt_h($validUntil) . '</b></div></div>'
         . '</div>'
-        . '<div class="box"><h2>Cliente</h2><div class="client-grid">' . $clientLines . '</div></div>'
-        . '<table><thead><tr><th>Descripción</th><th class="num">Cant.</th><th class="num">' . $priceColHeader . '</th><th class="num">Subtotal</th></tr></thead>'
+        . '<div class="parties">'
+        . '<div class="card"><h2>Emitido por</h2>' . $emisor . '</div>'
+        . '<div class="card card--client"><h2>Cliente</h2>' . $clientHtml . '</div>'
+        . '</div>'
+        . '<table class="items"><thead><tr><th>#</th><th>Descripción</th><th class="num">Cant.</th><th class="num">' . $priceColHeader . '</th><th class="num">Subtotal</th></tr></thead>'
         . '<tbody>' . $rows . '</tbody></table>'
-        . '<div class="closing">'
-        . '<table class="totals">' . $totalsRows . '</table>'
-        . '<div class="box conds"><h2>Condiciones</h2>'
-        . '<div><strong>Validez:</strong> ' . mt_h((string) ($data['validez_dias'] ?? 15)) . ' días</div>'
-        . '<div><strong>Garantía:</strong> ' . mt_h((string) ($data['garantia'] ?? '90 días en mano de obra')) . '</div>'
-        . '<div><strong>Forma de pago:</strong> ' . mt_h((string) ($data['forma_pago'] ?? '')) . '</div>'
-        . (!empty($data['condiciones']) ? '<div style="margin-top:5px">' . nl2br(mt_h((string) $data['condiciones'])) . '</div>' : '')
-        . $bankBlock
-        . $taxNote
+        . '<div class="summary">' . $trust . '<div>' . $totalsTable . $grandBox . '<div class="tax-note">' . $taxNote . '</div></div></div>'
+        . '<div class="' . $infoClass . '">' . $condsHtml . $bankHtml . '</div>'
+        . $cta
+        . '<div class="foot"><span>' . $footer . '</span><strong>' . mt_h($number) . '</strong></div>'
         . '</div>'
-        . '<div class="foot">' . $footer . '<div><span class="badge">Instalación Certificada SEC · Copiapó</span></div></div>'
-        . '</div></div></div>'
-        . ($forPrintView && !empty($_GET['print']) ? '<script>window.addEventListener("load",function(){window.setTimeout(function(){window.print();},200);});</script>' : '')
+        . ($forPrintView && !empty($_GET['print']) ? '<script>window.addEventListener("load",function(){window.setTimeout(function(){window.print();},250);});</script>' : '')
         . '</body></html>';
 }
 
