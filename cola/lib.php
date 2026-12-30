@@ -88,10 +88,29 @@ function cola_is_authed(): bool
         return false;
     }
     if ((time() - (int) $_SESSION['cola_authed_at']) > $ttl) {
-        unset($_SESSION['cola_authed'], $_SESSION['cola_authed_at']);
+        unset($_SESSION['cola_authed'], $_SESSION['cola_authed_at'], $_SESSION['cola_role']);
         return false;
     }
     return true;
+}
+
+function cola_role(): string
+{
+    if (!cola_is_authed()) {
+        return '';
+    }
+    $role = (string) ($_SESSION['cola_role'] ?? 'admin');
+    return in_array($role, ['admin', 'tech'], true) ? $role : '';
+}
+
+function cola_is_admin(): bool
+{
+    return cola_role() === 'admin';
+}
+
+function cola_is_tech(): bool
+{
+    return cola_role() === 'tech';
 }
 
 function cola_json_body(): array

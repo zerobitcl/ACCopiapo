@@ -37,6 +37,7 @@ if ($action === 'status') {
     cola_json_out([
         'ok' => true,
         'authed' => $authed,
+        'role' => $authed ? cola_role() : null,
         'csrf' => $authed ? cola_csrf_token() : null,
     ]);
 }
@@ -61,10 +62,17 @@ if ($lockedUntil > time()) {
 
 $pin = (string) ($body['pin'] ?? '');
 $pin = preg_replace('/\s+/', '', $pin) ?? '';
-$hash = (string) ($cfg['pin_hash'] ?? '');
+$adminHash = (string) ($cfg['pin_hash'] ?? '');
+$techHash = (string) ($cfg['tech_pin_hash'] ?? '');
 
-$ok = $hash !== '' && password_verify($pin, $hash);
-if (!$ok) {
+$role = '';
+if ($adminHash !== '' && password_verify($pin, $adminHash)) {
+    $role = 'admin';
+} elseif ($techHash !== '' && password_verify($pin, $techHash)) {
+    $role = 'tech';
+}
+
+if ($role === '') {
     $attempts = (int) ($_SESSION['pin_attempts'] ?? 0) + 1;
     $_SESSION['pin_attempts'] = $attempts;
     if ($attempts >= $maxAttempts) {
@@ -72,14 +80,14 @@ if (!$ok) {
         $_SESSION['pin_attempts'] = 0;
         cola_json_out([
             'ok' => false,
-            'error' => 'PIN bloqueado por ' . (int) ($lockSeconds / 60) . ' minutos.',
+            'error' => 'Clave bloqueada por ' . (int) ($lockSeconds / 60) . ' minutos.',
             'locked_seconds' => $lockSeconds,
         ], 429);
     }
     $left = $maxAttempts - $attempts;
     cola_json_out([
         'ok' => false,
-        'error' => 'PIN incorrecto. Te quedan ' . $left . ' intentos.',
+        'error' => 'Clave incorrecta. Te quedan ' . $left . ' intentos.',
         'attempts_left' => $left,
     ], 401);
 }
@@ -89,10 +97,12 @@ unset($_SESSION['pin_locked_until']);
 session_regenerate_id(true);
 $_SESSION['cola_authed'] = true;
 $_SESSION['cola_authed_at'] = time();
+$_SESSION['cola_role'] = $role;
 $token = cola_csrf_token();
 
 cola_json_out([
     'ok' => true,
+    'role' => $role,
     'csrf' => $token,
-    'redirect' => 'app.php',
+    'redirect' => $role === 'admin' ? 'app.php' : 'tecnico.php',
 ]);

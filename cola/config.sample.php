@@ -3,10 +3,12 @@
  * Configuración base de /cola/.
  * Si existe ../cotizador/config.php, hereda automáticamente pin_hash,
  * session_ttl, max_pin_attempts, pin_lock_seconds y datos de empresa.
- * Para usar valores distintos solo en /cola/, copia este archivo como config.php.
+ * Para configurar el PIN del técnico (y/o cambiar el de admin), copia este archivo como config.php.
+ * Genera el hash con: php -r "echo password_hash('TU_PIN', PASSWORD_DEFAULT);"
  */
 return [
     'pin_hash' => '$2y$12$xFQ8OvfS.WxewE9aTbHeSePukysLPhWkMVdQ//4Yj24IYra61x6O.',
+    'tech_pin_hash' => '',
     'company' => [
         'name' => 'Aire Copiapó',
         'tagline' => 'Coordinación de instalaciones',
