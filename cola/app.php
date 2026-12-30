@@ -8,14 +8,15 @@ if (!cola_is_authed()) {
     header('Location: index.php', true, 303);
     exit;
 }
+if (!cola_is_admin()) {
+    header('Location: tecnico.php', true, 303);
+    exit;
+}
 
 $cfg = cola_config();
 $company = $cfg['company'] ?? [];
 $name = (string) ($company['name'] ?? 'Aire Copiapó');
 $csrf = cola_csrf_token();
-$settings = cola_get_settings(true);
-$techToken = (string) ($settings['tech_token'] ?? '');
-$techUrl = cola_base_url() . '/tecnico.php?t=' . $techToken;
 $catalog = is_array($cfg['catalog'] ?? null) ? $cfg['catalog'] : [];
 $defaultCommission = (int) ($cfg['default_commission'] ?? 20000);
 $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
@@ -27,13 +28,12 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#071928">
-  <title>Panel FIFO · <?= cola_h($name) ?></title>
+  <title>Panel de Gestión · <?= cola_h($name) ?></title>
   <link rel="stylesheet" href="cola.css">
   <script>
     window.COLA_CONFIG = <?= json_encode([
         'mode' => 'admin',
         'csrf' => $csrf,
-        'techUrl' => $techUrl,
         'defaultCommission' => $defaultCommission,
         'travelFeeNearby' => $travelNearby,
         'catalog' => $catalog,
@@ -46,7 +46,7 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
     <div class="app-header__brand">
       <img src="../img/logo-mark.svg" width="38" height="38" alt="" decoding="async">
       <div>
-        <p class="app-header__name"><?= cola_h($name) ?> · Cola FIFO</p>
+        <p class="app-header__name"><?= cola_h($name) ?> · Gestión</p>
         <p class="app-header__sub">Coordinación + control de $20.000 por instalación</p>
       </div>
     </div>
@@ -59,7 +59,7 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
   <main class="app-main">
     <section class="metrics-grid" aria-label="Resumen operativo">
       <article class="metric-card">
-        <span>En espera (FIFO)</span>
+        <span>En espera</span>
         <strong id="m-en-cola">0</strong>
       </article>
       <article class="metric-card">
@@ -77,26 +77,8 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
       </article>
     </section>
 
-    <section class="card tech-link-card" aria-labelledby="tech-link-title">
-      <div class="tech-link-card__head">
-        <div>
-          <p class="eyebrow">Link en vivo para tu técnico</p>
-          <h2 id="tech-link-title">Vista móvil FIFO (sin comisiones)</h2>
-        </div>
-        <div class="tech-link-actions">
-          <button class="btn btn--primary btn--sm" type="button" id="btn-copy-link">Copiar link</button>
-          <a class="btn btn--wa btn--sm" id="btn-wa-link" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-          <button class="btn btn--ghost btn--sm" type="button" id="btn-rotate-link">Rotar link</button>
-        </div>
-      </div>
-      <div class="tech-url-box">
-        <input type="text" id="tech-url-input" readonly value="<?= cola_h($techUrl) ?>" aria-label="URL del técnico">
-      </div>
-      <p class="hint">El técnico ve primero al cliente que lleva más tiempo esperando y el valor acordado con él, pero <strong>nunca</strong> ve tus $20.000 de comisión.</p>
-    </section>
-
     <details class="card add-card" open>
-      <summary>Agregar cliente filtrado a la cola (10 seg)</summary>
+      <summary>Agregar cliente filtrado a la lista (10 seg)</summary>
       <form id="job-form" class="job-form" autocomplete="off">
         <input type="hidden" name="source_key" id="f-source-key" value="">
         <div class="quick-packs" role="group" aria-label="Packs rápidos">
@@ -148,10 +130,6 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
             <span>Precio acordado cliente (CLP)</span>
             <input type="number" id="f-precio" min="0" step="10" value="480000">
           </label>
-          <label>
-            <span>Mi comisión (CLP, solo visible aquí)</span>
-            <input type="number" id="f-comision" min="0" step="1000" value="<?= $defaultCommission ?>">
-          </label>
         </div>
 
         <label>
@@ -160,7 +138,7 @@ $travelNearby = (int) ($cfg['travel_fee_nearby'] ?? 15000);
         </label>
 
         <div class="form-footer">
-          <button class="btn btn--primary" type="submit" id="btn-save-job">Agregar a la cola FIFO</button>
+          <button class="btn btn--primary" type="submit" id="btn-save-job">Agregar a la lista</button>
         </div>
       </form>
     </details>

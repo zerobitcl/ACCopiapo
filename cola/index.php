@@ -5,7 +5,7 @@ require_once __DIR__ . '/lib.php';
 cola_boot_session();
 
 if (cola_is_authed()) {
-    header('Location: app.php', true, 303);
+    header('Location: ' . (cola_is_admin() ? 'app.php' : 'tecnico.php'), true, 303);
     exit;
 }
 
@@ -21,7 +21,7 @@ $tagline = (string) ($company['tagline'] ?? 'Coordinación de instalaciones');
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#071928">
-  <title>Acceso · Cola de Instalaciones <?= cola_h($name) ?></title>
+  <title>Acceso · Clientes en Espera <?= cola_h($name) ?></title>
   <link rel="stylesheet" href="cola.css">
 </head>
 <body class="login-body">
@@ -33,11 +33,11 @@ $tagline = (string) ($company['tagline'] ?? 'Coordinación de instalaciones');
         <h1 id="login-title"><?= cola_h($name) ?></h1>
       </div>
     </div>
-    <p class="login-lead"><?= cola_h($tagline) ?> · Cola FIFO, link para el técnico y control de comisiones.</p>
+    <p class="login-lead"><?= cola_h($tagline) ?> · Lista de clientes en espera y gestión de instalaciones.</p>
 
     <form id="pin-form" class="pin-form" autocomplete="off">
       <label for="pin">
-        <span>Clave de acceso (mismo PIN del cotizador)</span>
+        <span>Clave de acceso</span>
         <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" required autofocus>
       </label>
       <p class="form-error" id="pin-error" hidden role="alert"></p>

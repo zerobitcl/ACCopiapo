@@ -3,7 +3,7 @@
   const MODE = cfg.mode || "admin";
   let currentTab = "en_cola";
   let serverOffset = 0;
-  let adminState = { jobs: [], metrics: {}, web_leads: [], tech_url: cfg.techUrl || "" };
+  let adminState = { jobs: [], metrics: {}, web_leads: [] };
   let techState = { en_cola: [], agendados: [], instalados: [] };
   let openPanelJobId = null;
   let openPanelKind = null;
@@ -72,8 +72,7 @@
 
   const apiPost = async (payload) => {
     const body = Object.assign({}, payload);
-    if (MODE === "admin") body.csrf = cfg.csrf;
-    if (MODE === "tech") body.token = cfg.token;
+    if (cfg.csrf) body.csrf = cfg.csrf;
     const res = await fetch("api.php", {
       method: "POST",
       credentials: "same-origin",
@@ -245,14 +244,6 @@
     setTxt("tab-c-instalado", m.instalados || 0);
     setTxt("tab-c-descartado", m.descartados || 0);
 
-    const urlInput = document.getElementById("tech-url-input");
-    const waLink = document.getElementById("btn-wa-link");
-    if (urlInput && adminState.tech_url) urlInput.value = adminState.tech_url;
-    if (waLink && adminState.tech_url) {
-      const msg = "Hola, aquí tienes el link en vivo con la cola de clientes listos (ordenados desde el que lleva más tiempo esperando): " + adminState.tech_url;
-      waLink.href = "https://wa.me/?text=" + encodeURIComponent(msg);
-    }
-
     const commBar = document.getElementById("commission-bar");
     const commSum = document.getElementById("commission-summary");
     if (commBar && commSum) {
@@ -324,7 +315,7 @@
         adminState = data;
         renderAdmin();
       } else {
-        const data = await apiGet({ action: "tech_list", t: cfg.token });
+        const data = await apiGet({ action: "tech_list" });
         techState = {
           en_cola: data.en_cola || [],
           agendados: data.agendados || [],
@@ -342,8 +333,7 @@
     const qtyEl = document.getElementById("f-cantidad");
     const nearbyEl = document.getElementById("f-nearby");
     const priceEl = document.getElementById("f-precio");
-    const comEl = document.getElementById("f-comision");
-    if (!keyEl || !qtyEl || !nearbyEl || !priceEl || !comEl) return;
+    if (!keyEl || !qtyEl || !nearbyEl || !priceEl) return;
 
     const catalog = cfg.catalog || {};
     const item = catalog[keyEl.value] || {};
@@ -351,7 +341,6 @@
     const travel = nearbyEl.checked ? Number(cfg.travelFeeNearby || 15000) : 0;
     const basePrice = Number(item.price || 0);
     priceEl.value = basePrice > 0 ? basePrice * qty + travel : travel;
-    comEl.value = item.is_installation ? Number(cfg.defaultCommission || 20000) * qty : 0;
 
     document.querySelectorAll(".pack-chip").forEach((btn) => {
       btn.classList.toggle("is-selected", btn.getAttribute("data-pack") === keyEl.value);
@@ -359,27 +348,6 @@
   };
 
   const bindAdminEvents = () => {
-    document.getElementById("btn-logout")?.addEventListener("click", async () => {
-      await fetch("auth.php?action=logout", { method: "POST", credentials: "same-origin" });
-      window.location.href = "index.php";
-    });
-
-    document.getElementById("btn-copy-link")?.addEventListener("click", () => {
-      copyText(adminState.tech_url || "", "Link copiado. Envíalo a tu técnico.");
-    });
-
-    document.getElementById("btn-rotate-link")?.addEventListener("click", async () => {
-      if (!window.confirm("¿Generar un nuevo link? El link anterior dejará de funcionar de inmediato.")) return;
-      try {
-        const res = await apiPost({ action: "regenerate_token" });
-        adminState.tech_url = res.tech_url;
-        renderAdmin();
-        toast("Link actualizado.");
-      } catch (err) {
-        toast(err.message);
-      }
-    });
-
     document.querySelectorAll(".pack-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         const keyEl = document.getElementById("f-servicio-key");
@@ -413,7 +381,6 @@
         cantidad: Number(document.getElementById("f-cantidad").value) || 1,
         traslado: nearby ? Number(cfg.travelFeeNearby || 15000) : 0,
         precio_cliente: Number(document.getElementById("f-precio").value) || 0,
-        comision: Number(document.getElementById("f-comision").value) || 0,
         notas_admin: document.getElementById("f-notas").value.trim()
       };
       if (btn) btn.disabled = true;
@@ -428,7 +395,7 @@
         currentTab = "en_cola";
         updateActiveTabUI();
         await loadData();
-        toast("Cliente agregado a la cola FIFO.");
+        toast("Cliente agregado a la lista de espera.");
       } catch (err) {
         toast(err.message);
       } finally {
@@ -587,6 +554,11 @@
 
   document.getElementById("btn-refresh")?.addEventListener("click", () => {
     loadData().then(() => toast("Lista actualizada."));
+  });
+
+  document.getElementById("btn-logout")?.addEventListener("click", async () => {
+    await fetch("auth.php?action=logout", { method: "POST", credentials: "same-origin" });
+    window.location.href = "index.php";
   });
 
   if (MODE === "admin") {

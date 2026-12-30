@@ -12,11 +12,17 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $body = $method === 'POST' ? cola_json_body() : [];
 $action = (string) ($body['action'] ?? $_GET['action'] ?? 'list');
 
-// --- MODO TÉCNICO (token en URL/header/body, sin acceso a comisiones) ---
+// --- MODO TÉCNICO (sesión autenticada con PIN de técnico o admin, sin acceso a comisiones) ---
 if ($action === 'tech_list' || $action === 'tech_update') {
-    $token = (string) ($body['token'] ?? $_GET['t'] ?? $_SERVER['HTTP_X_TECH_TOKEN'] ?? '');
-    if (!cola_verify_tech_token($token)) {
-        cola_json_out(['ok' => false, 'error' => 'Enlace no válido o actualizado.'], 403);
+    cola_boot_session();
+    if (!cola_is_authed()) {
+        cola_json_out(['ok' => false, 'error' => 'Sesión expirada. Vuelve a ingresar tu clave.'], 401);
+    }
+    if ($method === 'POST') {
+        $csrf = (string) ($body['csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+        if (!cola_csrf_ok($csrf)) {
+            cola_json_out(['ok' => false, 'error' => 'Token de seguridad inválido. Recarga la página.'], 403);
+        }
     }
 
     if ($action === 'tech_list') {
@@ -111,10 +117,13 @@ if ($action === 'tech_list' || $action === 'tech_update') {
     cola_json_out($updated);
 }
 
-// --- MODO ADMIN (requiere sesión iniciada con PIN + CSRF en escrituras) ---
+// --- MODO ADMIN (requiere sesión iniciada con PIN de admin + CSRF en escrituras) ---
 cola_boot_session();
 if (!cola_is_authed()) {
-    cola_json_out(['ok' => false, 'error' => 'Sesión expirada. Vuelve a ingresar el PIN.'], 401);
+    cola_json_out(['ok' => false, 'error' => 'Sesión expirada. Vuelve a ingresar tu clave.'], 401);
+}
+if (!cola_is_admin()) {
+    cola_json_out(['ok' => false, 'error' => 'No tienes permisos para esta acción.'], 403);
 }
 
 if ($method === 'POST') {
@@ -125,34 +134,20 @@ if ($method === 'POST') {
 }
 
 if ($action === 'list') {
-    $settings = cola_get_settings(true);
     $jobs = cola_with_json_lock(cola_jobs_path(), [], static fn(array $rows): array => $rows);
     $jobs = cola_sort_jobs_fifo($jobs);
-    $techToken = (string) ($settings['tech_token'] ?? '');
-    $techUrl = cola_base_url() . '/tecnico.php?t=' . $techToken;
 
     cola_json_out([
         'ok' => true,
         'server_time' => time(),
         'jobs' => $jobs,
         'metrics' => cola_compute_metrics($jobs),
-        'tech_token' => $techToken,
-        'tech_url' => $techUrl,
         'web_leads' => cola_read_recent_web_leads($jobs),
     ]);
 }
 
 if ($method !== 'POST') {
     cola_json_out(['ok' => false, 'error' => 'Método no permitido.'], 405);
-}
-
-if ($action === 'regenerate_token') {
-    $newToken = cola_regenerate_tech_token();
-    cola_json_out([
-        'ok' => true,
-        'tech_token' => $newToken,
-        'tech_url' => cola_base_url() . '/tecnico.php?t=' . $newToken,
-    ]);
 }
 
 if ($action === 'create') {
@@ -181,10 +176,8 @@ if ($action === 'create') {
         ? max(0, (int) $body['precio_cliente'])
         : $defaultPrice;
 
-    $defaultComision = !empty($cat['is_installation']) ? ($defaultCommission * $cantidad) : 0;
-    $comision = array_key_exists('comision', $body)
-        ? max(0, (int) $body['comision'])
-        : $defaultComision;
+    // Comisión fija: $20.000 por cada equipo instalado (configurable en default_commission).
+    $comision = !empty($cat['is_installation']) ? ($defaultCommission * $cantidad) : 0;
 
     $notasAdmin = cola_clean_text((string) ($body['notas_admin'] ?? ''), 800, true);
     $sourceKey = cola_clean_text((string) ($body['source_key'] ?? ''), 80);
