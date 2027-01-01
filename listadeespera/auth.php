@@ -104,5 +104,5 @@ cola_json_out([
     'ok' => true,
     'role' => $role,
     'csrf' => $token,
-    'redirect' => $role === 'admin' ? 'app.php' : 'tecnico.php',
+    'redirect' => $role === 'admin' ? 'app.php' : 'lista.php',
 ]);

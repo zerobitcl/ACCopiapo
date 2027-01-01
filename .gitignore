@@ -6,9 +6,9 @@ data/leads.jsonl
 cotizador/config.php
 cotizador/data/*.json
 cotizador/data/*.lock
-cola/config.php
-cola/data/*.json
-cola/data/*.lock
+listadeespera/config.php
+listadeespera/data/*.json
+listadeespera/data/*.lock
 cotizador-multitecnica/config.php
 cotizador-multitecnica/data/*.json
 cotizador-multitecnica/data/*.lock

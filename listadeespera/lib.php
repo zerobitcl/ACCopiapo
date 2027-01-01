@@ -33,7 +33,7 @@ function cola_config(): array
         }
     }
 
-    // Overrides locales específicos de /cola/ si existe cola/config.php.
+    // Overrides locales específicos de /listadeespera/ si existe listadeespera/config.php.
     $localCfgPath = __DIR__ . '/config.php';
     if (is_file($localCfgPath)) {
         $localCfg = require $localCfgPath;
@@ -54,7 +54,7 @@ function cola_boot_session(): void
     session_name('sa_cola');
     session_set_cookie_params([
         'lifetime' => 0,
-        'path' => '/cola/',
+        'path' => '/listadeespera/',
         'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https'),
         'httponly' => true,
