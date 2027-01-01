@@ -5,7 +5,7 @@ require_once __DIR__ . '/lib.php';
 cola_boot_session();
 
 if (cola_is_authed()) {
-    header('Location: ' . (cola_is_admin() ? 'app.php' : 'tecnico.php'), true, 303);
+    header('Location: ' . (cola_is_admin() ? 'app.php' : 'lista.php'), true, 303);
     exit;
 }
 

@@ -9,7 +9,7 @@ if (!cola_is_authed()) {
     exit;
 }
 if (!cola_is_admin()) {
-    header('Location: tecnico.php', true, 303);
+    header('Location: lista.php', true, 303);
     exit;
 }
 

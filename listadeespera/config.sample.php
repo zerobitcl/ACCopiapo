@@ -1,6 +1,6 @@
 <?php
 /**
- * Configuración base de /cola/.
+ * Configuración base de /listadeespera/.
  * Si existe ../cotizador/config.php, hereda automáticamente pin_hash,
  * session_ttl, max_pin_attempts, pin_lock_seconds y datos de empresa.
  * Para configurar el PIN del técnico (y/o cambiar el de admin), copia este archivo como config.php.
